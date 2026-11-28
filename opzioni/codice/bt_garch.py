@@ -23,7 +23,7 @@ Uso: python bt_garch.py <cartella out> <cartella src>
 import sys, glob, json, numpy as np, pandas as pd
 from scipy import stats
 sys.path.insert(0, sys.argv[2])
-from lib import hac_mean, rendimenti_operazioni, scala_mensile, statistiche_mensili
+from lib import hac_mean, rendimenti_operazioni, scala_mensile, statistiche_mensili, vicino, matrici
 from densita_garch import simula, orizzonti, sedute as sedute_borsa
 
 out = sys.argv[1]
@@ -60,24 +60,10 @@ cols = ['QUOTE_DATE', 'EXPIRE_DATE', 'STRIKE', 'F', 'UNDERLYING_LAST', 'C_BID', 
 ch = pd.concat([pd.read_parquet(f, columns=cols).astype({c: 'float32' for c in cols[2:] if c != 'UNDERLYING_LAST'}) for f in sorted(glob.glob(out + '/c2/*.parquet'))], ignore_index=True)
 ch = ch[ch.EXPIRE_DATE.isin(list(want))].sort_values(['EXPIRE_DATE', 'QUOTE_DATE', 'STRIKE']).reset_index(drop=True)
 
-def vicino(valori, obiettivo, validi, tol):
-    d = np.where(validi, np.abs(valori - obiettivo), np.inf)
-    j = int(np.argmin(d))
-    return j if d[j] < tol else -1
-
 rec = []
 for E, gE in ch.groupby('EXPIRE_DATE', sort=False):
     if ud[-1] < np.datetime64(E): continue
-    dts = np.sort(gE.QUOTE_DATE.unique()); Ks = np.sort(gE.STRIKE.unique()).astype(float)
-    ri = np.searchsorted(dts, gE.QUOTE_DATE.values); ci = np.searchsorted(Ks, gE.STRIKE.values)
-    M = {}
-    for c in ['C_BID', 'C_ASK', 'P_BID', 'P_ASK', 'P_DX', 'C_DX']:
-        a = np.full((len(dts), len(Ks)), np.nan); a[ri, ci] = gE[c].values; M[c] = a
-    Frow = np.full(len(dts), np.nan); Frow[ri] = gE.F.values
-    Srow = np.full(len(dts), np.nan); Srow[ri] = gE.UNDERLYING_LAST.values
-    ok_p = (M['P_BID'] > 0) & (M['P_ASK'] >= M['P_BID']); ok_c = (M['C_BID'] > 0) & (M['C_ASK'] >= M['C_BID'])
-    mid = {'P': np.where(ok_p, 0.5 * (M['P_BID'] + M['P_ASK']), np.nan), 'C': np.where(ok_c, 0.5 * (M['C_BID'] + M['C_ASK']), np.nan)}
-    hsp = {'P': np.where(ok_p, 0.5 * (M['P_ASK'] - M['P_BID']), np.nan), 'C': np.where(ok_c, 0.5 * (M['C_ASK'] - M['C_BID']), np.nan)}
+    dts, Ks, M, mid, hsp, Frow, Srow = matrici(gE)
     ST = u.values[np.searchsorted(ud, np.datetime64(E), side='right') - 1]
     for (t, D) in want[E]:
         i = int(np.searchsorted(dts, np.datetime64(t)))
@@ -120,15 +106,17 @@ for E, gE in ch.groupby('EXPIRE_DATE', sort=False):
                     else:
                         margin = v0
                         if v0 <= 0: continue
-                    s0, j0, _ = legs[0] if fam != 'IC' else legs[0]
                     kput = next((Ks[j] for s, j, n in legs if s == 'P' and (n < 0 or fam == 'LP')), np.nan)
                     kcall = next((Ks[j] for s, j, n in legs if s == 'C' and (n < 0 or fam == 'LC')), np.nan)
                     dput = next((abs(M['P_DX'][i, j]) for s, j, n in legs if s == 'P' and (n < 0 or fam == 'LP')), np.nan)
                     dcall = next((abs(M['C_DX'][i, j]) for s, j, n in legs if s == 'C' and (n < 0 or fam == 'LC')), np.nan)
+                    # strike delle wing comprate (put credit spread e iron condor), per ripercorrere la posizione in bt_tp_garch.py
+                    kaput = next((Ks[j] for s, j, n in legs if s == 'P' and n > 0 and fam in ('PCS', 'IC')), np.nan)
+                    kacall = next((Ks[j] for s, j, n in legs if s == 'C' and n > 0 and fam == 'IC'), np.nan)
                     rec.append((regola, fam, p, D, t, E, len(legs), margin, credit, S, F, ST, pay - v0, h0, 0,
-                                int((np.datetime64(E) - np.datetime64(t)) / np.timedelta64(1, 'D')), kput, kcall, dput, dcall))
+                                int((np.datetime64(E) - np.datetime64(t)) / np.timedelta64(1, 'D')), kput, kcall, dput, dcall, kaput, kacall))
 tr = pd.DataFrame(rec, columns=['regola', 'fam', 'par', 'D', 't', 'E', 'gambe', 'margine', 'credito', 'S', 'F', 'ST', 'pnl_mid', 'hs', 'gambe_chiusura',
-                                'giorni', 'k_put', 'k_call', 'delta_put', 'delta_call'])
+                                'giorni', 'k_put', 'k_call', 'delta_put', 'delta_call', 'k_ala_put', 'k_ala_call'])
 tr.to_parquet(out + '/operazioni_garch.parquet', index=False)
 print('operazioni', len(tr), flush=True)
 

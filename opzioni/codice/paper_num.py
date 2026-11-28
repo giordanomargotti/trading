@@ -362,3 +362,97 @@ def tab_ev_cfg(G, lang):
         for nome, x in ((r1, o['delta_rif']), (r2, o['delta_rif_stesse_sedute'])):
             rows.append(' & '.join(['', nome, integer(x['operazioni'], lang), lv, '--', '--', f(x['rho'] * 100, 1, True)] + stat(x) + ['']) + r' \\')
     return '\n'.join(rows)
+
+# ---------------------------------------------------------------- take profit con le regole GARCH (bt_tp_garch.py)
+LIV_TP = ('0.16', '0.20', '0.30')
+
+def carica_tp(out):
+    return json.load(open(out + '/garch_tp.json'))
+
+def numeri_tp(T, S, G, lang):
+    """Numeri del testo della sezione sul take profit con le regole GARCH sui put credit spread a 45 giorni. Le
+    affermazioni qualitative del testo (segni, ordinamenti, significatività) sono verificate qui: se i dati cambiano, la
+    compilazione si ferma. S: sito.json (backtest principale); G: garch_strike.json."""
+    f = lambda x, d=2, sign=False: fmt(x, d, lang, sign)
+    H, P, E, tot = T['config']['hold'], T['config']['tp50'], T['effetto_tp'], T['totale']
+    pcs = [o for o in S['config'] if o['fam'] == 'PCS']
+    assert sorted(o['key'] for o in pcs if o['capm1']['t_alfa'] > 2) == [f'PCS|{p}|d05|45|tp50' for p in LIV_TP]
+    assert G['famiglie']['PCS']['quota_garch_migliore'] == 0 and G['famiglie']['PCS']['n'] == 16
+    d = {p: P[p]['delta'] for p in LIV_TP}; g = {p: P[p]['garch'] for p in LIV_TP}; gd = {p: P[p]['garch_meno_delta'] for p in LIV_TP}
+    # regola GARCH: Sharpe più basso, drawdown più alto e alfa non significativo a ogni livello; differenza degli Sharpe
+    # negativa e significativa al 5% solo al livello 0,30; differenza delle medie positiva e non significativa
+    assert all(g[p]['sharpe'] < d[p]['sharpe'] and g[p]['max_dd'] > d[p]['max_dd'] and g[p]['t_alfa'] < 1.96 < d[p]['t_alfa'] for p in LIV_TP)
+    assert all(gd[p]['t_sharpe'] < 0 for p in LIV_TP) and [abs(gd[p]['t_sharpe']) > 1.96 for p in LIV_TP] == [False, False, True]
+    assert all(0 < gd[p]['t'] < 1.96 for p in LIV_TP)
+    assert all(gd[p]['sharpe'] < H[p]['garch_meno_delta']['sharpe'] < 0 for p in LIV_TP)     # svantaggio più ampio con il take profit
+    # take profit: migliora la regola delta e peggiora la regola GARCH ai prezzi bid-ask, migliora la regola GARCH ai prezzi
+    # mid, con meno uscite anticipate e più lente; in nessuna regola cambia lo Sharpe in modo significativo
+    assert all(d[p]['sharpe'] > H[p]['delta']['sharpe'] and g[p]['sharpe'] < H[p]['garch']['sharpe'] < H[p]['garch']['sharpe_mid'] < g[p]['sharpe_mid'] for p in LIV_TP)
+    assert all(g[p]['quota_tp'] < d[p]['quota_tp'] and g[p]['giorni'] > d[p]['giorni'] and g[p]['spread_su_margine'] > d[p]['spread_su_margine'] for p in LIV_TP)
+    assert all(abs(v['t_sharpe']) < 1.96 for v in E.values())
+    # regola EV: senza vincolo sotto la regola delta con il take profit e sopra a scadenza, differenze non significative;
+    # con il vincolo sul margine sotto a scadenza e sopra tutti i livelli con il take profit, alfa significativo, differenze
+    # non significative; operazioni escluse tutte in utile a scadenza, in perdita nel complesso con il take profit
+    e, eh, ef, efh = P['ev'], H['ev'], P['ev_filtrata'], H['ev_filtrata']
+    dt, dth = P['0.20']['delta_tutte'], H['0.20']['delta_tutte']
+    assert e['sharpe'] < dt['sharpe'] and efh['sharpe'] < dth['sharpe'] < eh['sharpe'] and e['t_alfa'] < 1.96 < ef['t_alfa']
+    assert all(abs(P[p]['ev_meno_delta']['t_sharpe']) < 1.96 and 0 < P[p]['ev_filtrata_meno_delta']['t_sharpe'] < 1.96 for p in LIV_TP)
+    assert ef['sharpe'] > max(P[p]['delta_tutte']['sharpe'] for p in LIV_TP) and ef['max_dd'] < d['0.20']['max_dd']
+    esc = T['ev_escluse']; larg = [x['k_put'] - x['k_ala_put'] for x in esc]; pct = [x['percentile_iv'] for x in esc]
+    assert all(x['rho_hold'] > 0 for x in esc) and sum(x['rho_tp50'] for x in esc) < 0 and min(pct) > 0.5
+    sog = P['ev_soglie']; sh_sog = [v['sharpe'] for v in sog.values()]
+    assert min(sh_sog) > max(P[p]['delta_tutte']['sharpe'] for p in LIV_TP)
+    K = dict(tp_mesi=str(tot['mesi']), tp_op=integer(tot['operazioni'], lang), tp_ctrl=integer(T['controllo']['tp50_delta']['confrontate'], lang),
+             tp_npcs=str(len(pcs)), tp_ncfg=str(len(LIV_TP) + 3),
+             tp_g_dala=f(np.mean([g[p]['delta_ala'] for p in LIV_TP]), 2),
+             tp_g_tamin=f(min(g[p]['t_alfa'] for p in LIV_TP), 2), tp_g_tamax=f(max(g[p]['t_alfa'] for p in LIV_TP), 2),
+             tp_g_dsmin=f(min(gd[p]['sharpe'] for p in LIV_TP), 2, True), tp_g_dsmax=f(max(gd[p]['sharpe'] for p in LIV_TP), 2, True),
+             tp_g_tmmin=f(min(gd[p]['t'] for p in LIV_TP), 2), tp_g_tmmax=f(max(gd[p]['t'] for p in LIV_TP), 2),
+             tp_tp_tsmin=f(min(v['t_sharpe'] for v in E.values()), 2, True), tp_tp_tsmax=f(max(v['t_sharpe'] for v in E.values()), 2, True),
+             tp_e_sh=f(e['sharpe'], 2, True), tp_e_shh=f(eh['sharpe'], 2, True), tp_e_shd=f(dt['sharpe'], 2, True), tp_e_shdh=f(dth['sharpe'], 2, True),
+             tp_e_ts=f(P['0.20']['ev_meno_delta']['t_sharpe'], 2, True),
+             tp_e_tsmin=f(min(P[p]['ev_meno_delta']['t_sharpe'] for p in LIV_TP), 2, True), tp_e_tsmax=f(max(P[p]['ev_meno_delta']['t_sharpe'] for p in LIV_TP), 2, True),
+             tp_e_ta=f(e['t_alfa'], 2), tp_e_dp=f(e['delta_put'], 2), tp_e_dala=f(e['delta_ala'], 3), tp_e_larg=f(e['larghezza_pct'], 1),
+             tp_n_esc=str(len(esc)), tp_n_ev=integer(eh['operazioni'], lang), tp_esc_pct=f(100 * len(esc) / eh['operazioni'], 1),
+             tp_esc_2020=str(sum(x['t'][:7] in ('2020-02', '2020-03') for x in esc)), tp_esc_iv2=str(sum(v >= 0.98 for v in pct)),
+             tp_esc_wmin=f(min(larg), 0), tp_esc_wmax=f(max(larg), 0), tp_esc_rmax=f(max(x['rho_hold'] for x in esc), 1),
+             tp_esc_cmax=f(100 * max(x['credito_su_larghezza'] for x in esc), 0),
+             tp_esc_tpmin=f(-min(x['rho_tp50'] for x in esc), 1), tp_marg_min=f(100 * tot['marg_min'], 0),
+             tp_marg_min_dg=f(min(tot['margine_min_pct']['delta'], tot['margine_min_pct']['garch']), 1),
+             tp_f_sh=f(ef['sharpe'], 2, True), tp_f_shh=f(efh['sharpe'], 2, True), tp_f_ta=f(ef['t_alfa'], 2), tp_f_dd=f(ef['max_dd'] * 100, 0),
+             tp_f_peg=f(ef['mese_peggiore'] * 100, 1, True), tp_f_ann=f(ef['media_annua'] * 100, 1),
+             tp_f_tsmin=f(min(P[p]['ev_filtrata_meno_delta']['t_sharpe'] for p in LIV_TP), 2, True),
+             tp_f_tsmax=f(max(P[p]['ev_filtrata_meno_delta']['t_sharpe'] for p in LIV_TP), 2, True),
+             tp_f_smin=f(min(sh_sog), 2, True), tp_f_smax=f(max(sh_sog), 2, True),
+             tp_sog_min=f(100 * min(tot['soglie']), 1), tp_sog_max=f(100 * max(tot['soglie']), 0))
+    for p in LIV_TP:
+        q = p[2:]; x, y = d[p], g[p]; xh, yh = H[p]['delta'], H[p]['garch']
+        K.update({f'tp_d{q}_sh': f(x['sharpe'], 2, True), f'tp_g{q}_sh': f(y['sharpe'], 2, True), f'tp_d{q}_shh': f(xh['sharpe'], 2, True),
+                  f'tp_g{q}_shh': f(yh['sharpe'], 2, True), f'tp_d{q}_ta': f(x['t_alfa'], 2), f'tp_g{q}_ts': f(gd[p]['t_sharpe'], 2, True),
+                  f'tp_d{q}_ann': f(x['media_annua'] * 100, 1), f'tp_g{q}_ann': f(y['media_annua'] * 100, 1), f'tp_d{q}_dd': f(x['max_dd'] * 100, 0),
+                  f'tp_g{q}_dd': f(y['max_dd'] * 100, 0), f'tp_d{q}_ddh': f(xh['max_dd'] * 100, 0), f'tp_d{q}_peg': f(x['mese_peggiore'] * 100, 1, True),
+                  f'tp_g{q}_peg': f(y['mese_peggiore'] * 100, 1, True), f'tp_d{q}_cm': f(x['credito_su_margine'] * 100, 1),
+                  f'tp_g{q}_cm': f(y['credito_su_margine'] * 100, 1), f'tp_g{q}_dp': f(y['delta_put'], 2), f'tp_d{q}_tpq': f(x['quota_tp'] * 100, 0),
+                  f'tp_g{q}_tpq': f(y['quota_tp'] * 100, 0), f'tp_d{q}_gg': f(x['giorni'], 0), f'tp_g{q}_gg': f(y['giorni'], 0),
+                  f'tp_g{q}_mid': f(y['sharpe_mid'], 2, True), f'tp_g{q}_midh': f(yh['sharpe_mid'], 2, True),
+                  f'tp_d{q}_spr': f(x['spread_su_margine'] * 100, 1), f'tp_g{q}_spr': f(y['spread_su_margine'] * 100, 1)})
+    return K
+
+def tab_tp(T, lang):
+    """Una riga per regola e livello: gambe, credito, uscite, statistiche del ladder con take profit, Sharpe a scadenza,
+    alfa e t della differenza degli Sharpe rispetto alla regola delta (stesso livello per la regola GARCH, livello 0,20
+    su tutte le sedute per la regola EV)."""
+    f = lambda x, d=2, s=False: fmt(x, d, lang, s)
+    H, P = T['config']['hold'], T['config']['tp50']
+    def riga(liv, nome, x, xh, ts):
+        return ' & '.join([liv, nome, f(x['delta_put'], 2), f(x['delta_ala'], 3), f(x['credito_su_margine'] * 100, 1), f(x['quota_tp'] * 100, 0), f(x['giorni'], 0),
+                           f(x['media_annua'] * 100, 1, True), f(xh['sharpe'], 2, True), f(x['sharpe'], 2, True), f(x['max_dd'] * 100, 0), f(x['mese_peggiore'] * 100, 0, True),
+                           f(x['alfa_annuo'] * 100, 1, True) + ' (' + f(x['t_alfa'], 2) + ')', f(ts, 2, True) if ts is not None else '']) + r' \\'
+    rows = []
+    for p in LIV_TP:
+        rows.append(riga(f(float(p), 2), 'Delta', P[p]['delta'], H[p]['delta'], None))
+        rows.append(riga('', 'GARCH', P[p]['garch'], H[p]['garch'], P[p]['garch_meno_delta']['t_sharpe']) + r' \midrule')
+    vinc = (r', margin $\geq$ ' if lang == 'en' else r', margine $\geq$ ') + f(100 * T['totale']['marg_min'], 0) + r'\%'
+    rows.append(riga('--', 'EV', P['ev'], H['ev'], P['0.20']['ev_meno_delta']['t_sharpe']))
+    rows.append(riga('--', 'EV' + vinc, P['ev_filtrata'], H['ev_filtrata'], P['0.20']['ev_filtrata_meno_delta']['t_sharpe']))
+    return '\n'.join(rows)

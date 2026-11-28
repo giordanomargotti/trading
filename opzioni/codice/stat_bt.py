@@ -2,7 +2,7 @@
 import sys, json, numpy as np, pandas as pd
 from scipy import stats
 sys.path.insert(0, sys.argv[2])
-from lib import hac_mean, rendimenti_operazioni, scala_mensile, rendimenti_mensili_spx, statistiche_mensili
+from lib import hac_mean, rendimenti_operazioni, scala_mensile, rendimenti_mensili_spx, statistiche_mensili, capm as capm_indice
 out = sys.argv[1]
 FEE = 1.0                                   # dollari per gamba e per contratto (apertura e chiusura anticipata)
 tr = pd.read_parquet(out + '/operazioni.parquet')
@@ -23,10 +23,7 @@ def ladder(g, col, D):
     return scala_mensile(g, col, D, months)
 rb = rendimenti_mensili_spx(u).values
 def capm(R):
-    X = np.column_stack([np.ones(len(rb)), rb])
-    from lib import hac_ols
-    b, se, V, r2 = hac_ols(np.asarray(R, float), X, 3)
-    return dict(alfa_annuo=float(12 * b[0]), beta=float(b[1]), t_alfa=float(b[0] / se[0]), r2=float(r2))
+    return capm_indice(R, rb, 3)
 C = []; SER = {}
 for (fam, par, ala, D, gest), g in tr.groupby(['fam', 'par', 'ala', 'D', 'gest'], sort=True):
     key = f'{fam}|{par:.2f}|{ala}|{D}|{gest}'

@@ -1,10 +1,14 @@
 """Backtest delle famiglie di strategie sulle catene SPX: una operazione per seduta e per scadenza obiettivo.
 Prezzi: medio (mid) e semi-spread denaro-lettera per gamba, cosi' che il P&L sia lineare nella quota di spread pagata.
-Regole di uscita valutate sui prezzi medi di chiusura giornaliera."""
-import sys, glob, numpy as np, pandas as pd
+Regole di uscita valutate sui prezzi medi di chiusura giornaliera (lib.esiti)."""
+import sys, os, glob, numpy as np, pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib import vicino, matrici, esiti
 out = sys.argv[1]
 TARGETS = {7: 2, 14: 3, 30: 5, 45: 7}
 DELTAS = [0.10, 0.16, 0.20, 0.30]
+TOL_D = 0.05                                                # distanza massima tra delta quotato e delta obiettivo
+USCITE = (('tp50', 0.5, None), ('tp50sl200', 0.5, 2.0))    # (nome, take profit, stop loss) in quota del credito
 u = pd.read_parquet(out + '/sottostante.parquet').close
 cols = ['QUOTE_DATE', 'EXPIRE_DATE', 'DTE', 'STRIKE', 'F', 'UNDERLYING_LAST', 'C_BID', 'C_ASK', 'P_BID', 'P_ASK', 'P_DX', 'C_DX']
 ch = pd.concat([pd.read_parquet(f, columns=cols).astype({c: 'float32' for c in cols[3:] if c != 'UNDERLYING_LAST'}) for f in sorted(glob.glob(out + '/c2/*.parquet'))], ignore_index=True)
@@ -18,21 +22,8 @@ for D in TARGETS:
 print('scadenze usate', len(want), 'operazioni base', sum(len(v) for v in want.values()), flush=True)
 ch = ch[ch.EXPIRE_DATE.isin(list(want))]
 rec = []
-def nearest(delta_row, target, valid):
-    d = np.where(valid, np.abs(delta_row - target), np.inf)
-    j = int(np.argmin(d))
-    return j if d[j] < 0.05 else -1
 for E, g in ch.groupby('EXPIRE_DATE', sort=False):
-    dts = np.sort(g.QUOTE_DATE.unique()); Ks = np.sort(g.STRIKE.unique())
-    ri = np.searchsorted(dts, g.QUOTE_DATE.values); ci = np.searchsorted(Ks, g.STRIKE.values)
-    M = {}
-    for c in ['C_BID', 'C_ASK', 'P_BID', 'P_ASK', 'P_DX', 'C_DX']:
-        a = np.full((len(dts), len(Ks)), np.nan, np.float64); a[ri, ci] = g[c].values; M[c] = a
-    Frow = np.full(len(dts), np.nan); Frow[ri] = g.F.values
-    Srow = np.full(len(dts), np.nan); Srow[ri] = g.UNDERLYING_LAST.values
-    ok_p = (M['P_BID'] > 0) & (M['P_ASK'] >= M['P_BID']); ok_c = (M['C_BID'] > 0) & (M['C_ASK'] >= M['C_BID'])
-    mid = {'P': np.where(ok_p, 0.5 * (M['P_BID'] + M['P_ASK']), np.nan), 'C': np.where(ok_c, 0.5 * (M['C_BID'] + M['C_ASK']), np.nan)}
-    hsp = {'P': np.where(ok_p, 0.5 * (M['P_ASK'] - M['P_BID']), np.nan), 'C': np.where(ok_c, 0.5 * (M['C_ASK'] - M['C_BID']), np.nan)}
+    dts, Ks, M, mid, hsp, Frow, Srow = matrici(g)
     ie = np.searchsorted(u.index.values, np.datetime64(E), side='right') - 1
     if u.index.values[-1] < np.datetime64(E): continue
     ST = u.values[ie]
@@ -42,8 +33,8 @@ for E, g in ch.groupby('EXPIRE_DATE', sort=False):
         F = Frow[i]; S = Srow[i]
         vp = np.isfinite(mid['P'][i]) & np.isfinite(M['P_DX'][i]) & (Ks < F)
         vc = np.isfinite(mid['C'][i]) & np.isfinite(M['C_DX'][i]) & (Ks > F)
-        P = {d: nearest(M['P_DX'][i], -d, vp) for d in DELTAS + [0.05]}
-        C = {d: nearest(M['C_DX'][i], d, vc) for d in DELTAS + [0.05]}
+        P = {d: vicino(M['P_DX'][i], -d, vp, TOL_D) for d in DELTAS + [0.05]}
+        C = {d: vicino(M['C_DX'][i], d, vc, TOL_D) for d in DELTAS + [0.05]}
         both = np.isfinite(mid['P'][i]) & np.isfinite(mid['C'][i])
         if not both.any(): continue
         jatm = int(np.argmin(np.where(both, np.abs(Ks - F), np.inf)))
@@ -95,22 +86,10 @@ for E, g in ch.groupby('EXPIRE_DATE', sort=False):
             else:
                 margin = v0
                 if v0 <= 0: continue
-            kshort = [Ks[j] for s, j, q in legs if q < 0]
             base = (fam, par, rule, D, t, E, len(legs), margin, credit, S, ST)
-            rec.append(base + ('hold', pay - v0, h0, 0, int((np.datetime64(E) - np.datetime64(t)) / np.timedelta64(1, 'D')), 0))
-            if mtype == 'debito' or i + 1 >= len(dts): continue
-            vpath = sum(q * mid[s][i + 1:, j] for s, j, q in legs)
-            hpath = sum(hsp[s][i + 1:, j] for s, j, q in legs)
-            pnl = vpath - v0
-            okm = np.isfinite(pnl) & np.isfinite(hpath)
-            for name, tp, sl in (('tp50', 0.5, None), ('tp50sl200', 0.5, 2.0)):
-                hit = okm & (pnl >= tp * credit)
-                if sl is not None: hit |= okm & (pnl <= -sl * credit)
-                if hit.any():
-                    k = int(np.argmax(hit))
-                    rec.append(base + (name, pnl[k], h0 + hpath[k], len(legs), int((dts[i + 1 + k] - np.datetime64(t)) / np.timedelta64(1, 'D')), 1 if pnl[k] > 0 else 2))
-                else:
-                    rec.append(base + (name, pay - v0, h0, 0, int((np.datetime64(E) - np.datetime64(t)) / np.timedelta64(1, 'D')), 0))
+            # strutture a debito tenute a scadenza; le altre anche con le uscite anticipate
+            for r in esiti(mid, hsp, legs, i, v0, h0, credit, pay, dts, t, E, () if mtype == 'debito' else USCITE):
+                rec.append(base + r)
 tr = pd.DataFrame(rec, columns=['fam', 'par', 'ala', 'D', 't', 'E', 'gambe', 'margine', 'credito', 'S', 'ST', 'gest', 'pnl_mid', 'hs', 'gambe_chiusura', 'giorni', 'uscita'])
 tr.to_parquet(out + '/operazioni.parquet', index=False)
 print(len(tr), tr.groupby(['fam', 'gest']).size().unstack().to_string())

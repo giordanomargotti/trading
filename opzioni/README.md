@@ -8,10 +8,10 @@ Risultati della ricerca sulle option chain end-of-day delle opzioni SPX dal 2010
 |---|---|
 | `paper/paper_it.pdf`, `paper/paper_en.pdf` | documento completo in italiano e in inglese (sorgenti `.tex` accanto) |
 | `paper/figure/` | figure in PDF, nelle due lingue |
-| `dati/` | risultati: `vrp.json`, `sito.json` (configurazioni e serie mensili), `garch_strike.json` (strike scelti dalla densità GARCH), `garch_ev.json` (combinazione scelta per valore atteso massimo), `distribuzioni.json` (forma della distribuzione dei rendimenti), parametri GARCH, controlli di qualità |
+| `dati/` | risultati: `vrp.json`, `sito.json` (configurazioni e serie mensili), `garch_strike.json` (strike scelti dalla densità GARCH), `garch_ev.json` (combinazione scelta per valore atteso massimo), `garch_tp.json` (take profit con le regole GARCH sui put credit spread a 45 giorni), `distribuzioni.json` (forma della distribuzione dei rendimenti), parametri GARCH, controlli di qualità |
 | `codice/` | pipeline Python completa e modelli dei documenti |
 | `option_chain/` | option chain di partenza: 22 archivi `spx_eod_*.7z` del dataset SPX Option Chains di OptionsDX, end-of-day 2010–2023, 693 MB; impronte SHA-256 in `SHA256SUMS` |
-| `intermedi/` | file intermedi in Parquet: operazioni simulate una per una (`operazioni.parquet` backtest principale, `operazioni_garch.parquet` strike scelti per probabilità GARCH, `operazioni_ev.parquet` combinazione scelta per valore atteso), pannello giornaliero di volatilità implicita e realizzata (`pannello.parquet`), serie per scadenza obiettivo (`serie_*.parquet`), sottostante (`sottostante.parquet`), previsioni GARCH (`garch.parquet`) |
+| `intermedi/` | file intermedi in Parquet: operazioni simulate una per una (`operazioni.parquet` backtest principale, `operazioni_garch.parquet` strike scelti per probabilità GARCH, `operazioni_ev.parquet` combinazione scelta per valore atteso, `operazioni_tp_garch.parquet` le stesse operazioni a 45 giorni con take profit), pannello giornaliero di volatilità implicita e realizzata (`pannello.parquet`), serie per scadenza obiettivo (`serie_*.parquet`), sottostante (`sottostante.parquet`), previsioni GARCH (`garch.parquet`) |
 | `materiale/overleaf/` | PDF del progetto Overleaf da cui è partito il lavoro |
 
 ## Risultati principali
@@ -25,6 +25,7 @@ Risultati della ricerca sulle option chain end-of-day delle opzioni SPX dal 2010
 - Configurazioni a rendimento cumulato più alto per famiglia (ladder, prezzi bid-ask): put credit spread Δ0,30/0,05 a 7 giorni +798% (Sharpe 0,43, mese peggiore −147% del capitale impegnato), short put Δ0,30 a 30 giorni +298% (Sharpe 0,85), iron condor Δ0,30/0,05 a 45 giorni con take profit 50% +105%, long put Δ0,30 a 45 giorni −4.409%. Nessuna ha distribuzione normale.
 - Strike scelti dalla densità GARCH invece che dal delta (96 configurazioni appaiate, 2012–2023): Sharpe più alto solo nel 32% dei casi. Short put: Sharpe mediano 0,90 contro 0,84 ma drawdown mai più basso; put credit spread: peggiore in 16 configurazioni su 16.
 - Combinazione scelta per valore atteso massimo sotto la densità GARCH (24 configurazioni, 2012–2023): put credit spread con Sharpe più alto di ogni livello di delta a tutte le scadenze (mediana 0,82 contro 0,70) ma differenza non significativa; short call peggiore (−0,94 contro −0,60, t tra −3,0 e −2,8). Valori attesi calibrati sul lato put, non sul lato call (densità senza deriva) né per le opzioni comprate.
+- Take profit al 50% con le regole GARCH sulle tre configurazioni con alfa significativo (put credit spread a 45 giorni, put venduta a delta 0,16, 0,20 e 0,30, wing a delta 0,05; 2012–2023, prezzi bid-ask): regola delta Sharpe 1,15, 1,13 e 1,01, alfa significativo; strike per probabilità GARCH Sharpe 0,64, 0,64 e 0,68, drawdown massimo dal 25% al 76% al livello 0,16, alfa non significativo, differenza degli Sharpe con t tra −1,5 e −2,1 (Ledoit-Wolf). Regola EV 0,85, ma il risultato dipende da 14 operazioni su 2.352 con margine sotto l'1% del forward: con un vincolo di margine minimo all'ingresso 1,31, differenza non significativa e vincolo introdotto a posteriori.
 
 ## Riproduzione
 
@@ -45,6 +46,7 @@ python $S/distribuzioni.py out $S                             # distribuzione de
 python $S/distanza_strike.py out --scrivi                    # distanza degli strike per livello di IV, in filtro_vol.json
 python $S/bt_garch.py out $S && python $S/fig_garch.py out    # strike scelti dalla densità GARCH
 python $S/bt_ev.py out $S && python $S/fig_ev.py out          # combinazione scelta per valore atteso massimo GARCH
+python $S/bt_tp_garch.py out $S && python $S/fig_tp_garch.py out   # take profit con le regole GARCH, put credit spread a 45 giorni
 python $S/sintesi.py out                                      # sito.json (dati per tabelle e figure), figure
 python $S/costruisci_paper.py out $S/modelli build            # i due paper in LaTeX e PDF
 ```
