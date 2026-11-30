@@ -456,3 +456,48 @@ def tab_tp(T, lang):
     rows.append(riga('--', 'EV', P['ev'], H['ev'], P['0.20']['ev_meno_delta']['t_sharpe']))
     rows.append(riga('--', 'EV' + vinc, P['ev_filtrata'], H['ev_filtrata'], P['0.20']['ev_filtrata_meno_delta']['t_sharpe']))
     return '\n'.join(rows)
+
+# ---------------------------------------------------------------- conclusioni: configurazioni con il rendimento più alto
+CONCL_TOP = 'PCS|0.30|d05|7|hold'          # rendimento cumulato più alto in assoluto
+CONCL_DD100 = 'PCS|0.20|d05|30|hold'       # rendimento più alto con drawdown massimo sotto il 100% del margine (Figura curve)
+CONCL_TAB = [('SP', 'SP|{}|-|45|tp50'), ('PCS', 'PCS|{}|d05|45|tp50')]
+CONCL_LIV = ('0.16', '0.20', '0.30')
+PUT_VENDUTA = {'SP', 'PCS', 'IC', 'STRD', 'STRG', 'IFLY'}   # famiglie con almeno una put venduta
+
+def numeri_concl(S, lang):
+    """Numeri del paragrafo delle conclusioni sulle configurazioni con il rendimento più alto (prezzi bid-ask,
+    2010-2023). Le affermazioni del testo sono verificate qui: se i dati cambiano, la compilazione si ferma."""
+    f = lambda x, d=1, sign=False: fmt(x, d, lang, sign)
+    C = {o['key']: o for o in S['config']}; anni = len(S['mesi']) / 12
+    tutte = list(C.values())
+    assert max(tutte, key=lambda o: o['p1']['media_annua'])['key'] == CONCL_TOP
+    assert max((o for o in tutte if o['p1']['max_dd'] < 1), key=lambda o: o['p1']['media_annua'])['key'] == CONCL_DD100
+    assert max(tutte, key=lambda o: o['p1']['sharpe'])['key'] == 'SP|0.20|-|45|tp50'
+    assert all(o['fam'] in PUT_VENDUTA for o in tutte if o['p1']['media_annua'] > 0)          # rendimento solo dalla vendita di put
+    sp = [C[CONCL_TAB[0][1].format(p)]['p1'] for p in CONCL_LIV]; pcs = [C[CONCL_TAB[1][1].format(p)]['p1'] for p in CONCL_LIV]
+    t1, t2 = C[CONCL_TOP]['p1'], C[CONCL_DD100]['p1']
+    # a rendimento più alto, drawdown più profondo: 7 giorni, poi 30 giorni, poi le configurazioni a 45 giorni con take profit
+    assert t1['max_dd'] > t2['max_dd'] > max(x['max_dd'] for x in sp + pcs) and t1['media_annua'] > t2['media_annua'] > max(x['media_annua'] for x in sp + pcs)
+    assert all(a['media_annua'] < b['media_annua'] and a['max_dd'] < b['max_dd'] for a, b in zip(pcs, pcs[1:]))
+    assert min(x['sharpe'] for x in sp) > max(x['sharpe'] for x in pcs) and all(0.95 < x['sharpe'] < 1.1 for x in pcs)
+    return dict(cc_r1_cum=f(100 * t1['media_annua'] * anni, 0), cc_r1_ann=f(100 * t1['media_annua']), cc_r1_dd=f(100 * t1['max_dd'], 0),
+                cc_r1_peg=f(100 * t1['mese_peggiore'], 0, True), cc_r2_cum=f(100 * t2['media_annua'] * anni, 0), cc_r2_ann=f(100 * t2['media_annua']),
+                cc_r2_sh=f(t2['sharpe'], 2), cc_r2_dd=f(100 * t2['max_dd'], 0), cc_r2_peg=f(100 * t2['mese_peggiore'], 0, True),
+                cc_sp_amin=f(100 * min(x['media_annua'] for x in sp)), cc_sp_amax=f(100 * max(x['media_annua'] for x in sp)),
+                cc_sp_smin=f(min(x['sharpe'] for x in sp), 2), cc_sp_smax=f(max(x['sharpe'] for x in sp), 2),
+                cc_sp_dmin=f(100 * min(x['max_dd'] for x in sp), 0), cc_sp_dmax=f(100 * max(x['max_dd'] for x in sp), 0),
+                cc_pcs_amin=f(100 * min(x['media_annua'] for x in pcs)), cc_pcs_amax=f(100 * max(x['media_annua'] for x in pcs)),
+                cc_pcs_dmin=f(100 * min(x['max_dd'] for x in pcs), 0), cc_pcs_dmax=f(100 * max(x['max_dd'] for x in pcs), 0))
+
+def tab_concl(S, lang):
+    """Righe della tabella delle conclusioni: short put e put credit spread a 45 giorni con take profit al 50%."""
+    f = lambda x, d=1, s=False: fmt(x, d, lang, s)
+    C = {o['key']: o for o in S['config']}
+    nomi = {'SP': 'Short put', 'PCS': 'Put credit spread'}
+    rows = []
+    for fam, chiave in CONCL_TAB:
+        for i, p in enumerate(CONCL_LIV):
+            x = C[chiave.format(p)]['p1']
+            rows.append(' & '.join([nomi[fam] if i == 0 else '', r'$\Delta$' + fmt(float(p), 2, lang), f(100 * x['media_annua']), f(x['sharpe'], 2),
+                                    f(100 * x['max_dd'], 0), f(100 * x['mese_peggiore'], 0, True)]) + r' \\' + (r' \midrule' if fam == 'SP' and i == len(CONCL_LIV) - 1 else ''))
+    return '\n'.join(rows)

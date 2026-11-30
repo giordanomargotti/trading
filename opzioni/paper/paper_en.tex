@@ -616,6 +616,20 @@ For the project's strategies there are three consequences. First, symmetric defi
 
 The distribution of returns qualifies every Sharpe ratio in this paper. Structures that sell volatility have per-trade skewness and kurtosis far beyond those of the index, and the monthly series is not normal in 92\% of configurations: tail risk has to be measured directly, not inferred from the standard deviation.
 
+The configurations with the highest returns confirm this reading. The highest cumulative return, +798\% over fourteen years (57.0\% a year), belongs to the $\Delta$0.30/0.05 put credit spread at 7 days held to expiry, with a maximum drawdown of 369\% and a worst month of $-$147\%: a level of risk that makes the configuration unusable. Among the configurations whose maximum drawdown stays below 100\% of margin, the highest return belongs to the $\Delta$0.20/0.05 put credit spread at 30 days held to expiry (Figure~\ref{fig:curve}): +417\% (29.8\% a year), with a Sharpe ratio of 0.83, a maximum drawdown of 93\% and a worst month of $-$74\%, again too much risk for practical use. The best risk-adjusted results come from selling 45-day puts with a take profit at 50\% (Table~\ref{tab:concl}). The short put returns between 8.0 and 13.2\% a year, with Sharpe ratios between 1.37 and 1.58 and maximum drawdowns between 21 and 25\%. Among defined-risk structures, the put credit spread with a wing at delta 0.05 returns between 10.9 and 17.1\% a year, with Sharpe ratios around 1 and maximum drawdowns between 25 and 44\%. Two caveats remain: these configurations were identified ex post among 434, and the best one has a deflated Sharpe ratio of 0.012 (Section~\ref{sec:rob}); the loss of the short put is not limited by a wing, and an event of the size of October 1987, absent from the sample, would hit it harder than the spread. In short, all the return comes from selling puts, since no configuration without a short put has a positive return, and higher returns come with deeper drawdowns.
+
+\begin{table}[ht]\centering\small
+\caption{Selling 45-day puts with a take profit at 50\% of the credit, bid-ask prices, 2010--2023: average annual return, Sharpe ratio, maximum drawdown and worst month of the monthly ladder on margin. Put credit spread with a wing at delta 0.05. Margin of the short put equal to 20\% of the underlying, of the put credit spread equal to the width minus the credit.}\label{tab:concl}
+\begin{tabular}{llrrrr}\toprule
+Strategy & Sold put & Annual return \% & Sharpe & Max DD \% & Worst month \% \\ \midrule
+Short put & $\Delta$0.16 & 8.0 & 1.40 & 21 & $-$13 \\
+ & $\Delta$0.20 & 10.1 & 1.58 & 21 & $-$13 \\
+ & $\Delta$0.30 & 13.2 & 1.37 & 25 & $-$18 \\ \midrule
+Put credit spread & $\Delta$0.16 & 10.9 & 1.00 & 25 & $-$18 \\
+ & $\Delta$0.20 & 13.5 & 1.05 & 30 & $-$21 \\
+ & $\Delta$0.30 & 17.1 & 0.97 & 44 & $-$25 \\
+\bottomrule\end{tabular}\end{table}
+
 The working hypothesis that the premium exists but that the attempt to capture it systematically tends, over the long run and net of costs, to a zero result is not rejected by the data.
 
 \appendix

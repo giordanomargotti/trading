@@ -616,6 +616,20 @@ Per le strategie del progetto le conseguenze sono tre. La prima: le strutture si
 
 La distribuzione dei rendimenti qualifica ogni Sharpe riportato in questo lavoro. Le strutture che vendono volatilità hanno, per operazione, \emph{skewness} molto più negativa e curtosi molto più alta di quelle dell'indice, e la serie mensile non è normale nel 92\% delle configurazioni: il rischio di coda va misurato direttamente e non dedotto dalla deviazione standard.
 
+Le configurazioni con il rendimento più alto confermano questa lettura. Il rendimento cumulato più alto, +798\% in quattordici anni (57{,}0\% annuo), è del put credit spread $\Delta$0{,}30/0{,}05 a 7 giorni tenuto a scadenza, con un \emph{drawdown} massimo del 369\% e un mese peggiore del $-$147\%: un rischio che rende la configurazione inutilizzabile. Tra le configurazioni il cui \emph{drawdown} massimo resta sotto il 100\% del margine, il rendimento più alto è del put credit spread $\Delta$0{,}20/0{,}05 a 30 giorni tenuto a scadenza (Figura~\ref{fig:curve}): +417\% (29{,}8\% annuo), con Sharpe 0{,}83, \emph{drawdown} massimo del 93\% e mese peggiore del $-$74\%, anche in questo caso un rischio troppo alto per l'uso operativo. I risultati migliori corretti per il rischio vengono dalla vendita di put a 45 giorni con take profit al 50\% (Tabella~\ref{tab:concl}). La short put rende tra 8{,}0 e 13{,}2\% annuo, con Sharpe tra 1{,}37 e 1{,}58 e \emph{drawdown} massimo tra 21 e 25\%. Tra le strutture a rischio definito, il put credit spread con \emph{wing} a delta 0{,}05 rende tra 10{,}9 e 17{,}1\% annuo, con Sharpe intorno a 1 e \emph{drawdown} massimo tra 25 e 44\%. Restano due cautele: queste configurazioni sono state individuate a posteriori tra 434, e la migliore ha \emph{deflated Sharpe ratio} pari a 0{,}012 (sezione~\ref{sec:rob}); la perdita della short put non è limitata da una \emph{wing}, e un evento della dimensione dell'ottobre 1987, assente dal campione, la colpirebbe più dello spread. In sintesi, tutto il rendimento viene dalla vendita di put, perché nessuna configurazione senza una put venduta ha rendimento positivo, e a un rendimento più alto corrispondono \emph{drawdown} più profondi.
+
+\begin{table}[ht]\centering\small
+\caption{Vendita di put a 45 giorni con take profit al 50\% del credito, prezzi bid-ask, 2010--2023: rendimento medio annuo, Sharpe, \emph{drawdown} massimo e mese peggiore del \emph{ladder} mensile sul margine. Put credit spread con \emph{wing} a delta 0{,}05. Margine della short put pari al 20\% del sottostante, del put credit spread pari alla larghezza meno il credito.}\label{tab:concl}
+\begin{tabular}{llrrrr}\toprule
+Strategia & Put venduta & Rend. annuo \% & Sharpe & DD max \% & Mese peggiore \% \\ \midrule
+Short put & $\Delta$0{,}16 & 8{,}0 & 1{,}40 & 21 & $-$13 \\
+ & $\Delta$0{,}20 & 10{,}1 & 1{,}58 & 21 & $-$13 \\
+ & $\Delta$0{,}30 & 13{,}2 & 1{,}37 & 25 & $-$18 \\ \midrule
+Put credit spread & $\Delta$0{,}16 & 10{,}9 & 1{,}00 & 25 & $-$18 \\
+ & $\Delta$0{,}20 & 13{,}5 & 1{,}05 & 30 & $-$21 \\
+ & $\Delta$0{,}30 & 17{,}1 & 0{,}97 & 44 & $-$25 \\
+\bottomrule\end{tabular}\end{table}
+
 L'ipotesi di lavoro secondo cui il premio esiste ma il tentativo di incassarlo in modo sistematico tende, nel lungo periodo e al netto dei costi, a un risultato nullo non è rifiutata dai dati.
 
 \appendix
