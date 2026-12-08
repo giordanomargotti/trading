@@ -8,7 +8,7 @@ Risultati della ricerca sulle option chain end-of-day delle opzioni SPX dal 2010
 |---|---|
 | `paper/paper_it.pdf`, `paper/paper_en.pdf` | documento completo in italiano e in inglese (sorgenti `.tex` accanto) |
 | `paper/figure/` | figure in PDF, nelle due lingue |
-| `dati/` | risultati: `vrp.json`, `sito.json` (configurazioni e serie mensili), `garch_strike.json` (strike scelti dalla densità GARCH), `garch_ev.json` (combinazione scelta per valore atteso massimo), `garch_tp.json` (take profit con le regole GARCH sui put credit spread a 45 giorni), `distribuzioni.json` (forma della distribuzione dei rendimenti), parametri GARCH, controlli di qualità |
+| `dati/` | risultati: `vrp.json`, `sito.json` (configurazioni e serie mensili), `garch_strike.json` (strike scelti dalla densità GARCH), `garch_ev.json` (combinazione scelta per valore atteso massimo), `garch_tp.json` (take profit con le regole GARCH sui put credit spread a 45 giorni), `esempio_ev.json` (esempio della scelta per valore atteso), `distribuzioni.json` (forma della distribuzione dei rendimenti), parametri GARCH, controlli di qualità |
 | `codice/` | pipeline Python completa e modelli dei documenti |
 | `option_chain/` | option chain di partenza: 22 archivi `spx_eod_*.7z` del dataset SPX Option Chains di OptionsDX, end-of-day 2010–2023, 693 MB; impronte SHA-256 in `SHA256SUMS` |
 | `intermedi/` | file intermedi in Parquet: operazioni simulate una per una (`operazioni.parquet` backtest principale, `operazioni_garch.parquet` strike scelti per probabilità GARCH, `operazioni_ev.parquet` combinazione scelta per valore atteso, `operazioni_tp_garch.parquet` le stesse operazioni a 45 giorni con take profit), pannello giornaliero di volatilità implicita e realizzata (`pannello.parquet`), serie per scadenza obiettivo (`serie_*.parquet`), sottostante (`sottostante.parquet`), previsioni GARCH (`garch.parquet`) |
@@ -46,6 +46,7 @@ python $S/distribuzioni.py out $S                             # distribuzione de
 python $S/distanza_strike.py out --scrivi                    # distanza degli strike per livello di IV, in filtro_vol.json
 python $S/bt_garch.py out $S && python $S/fig_garch.py out    # strike scelti dalla densità GARCH
 python $S/bt_ev.py out $S && python $S/fig_ev.py out          # combinazione scelta per valore atteso massimo GARCH
+python $S/fig_esempio_ev.py out $S                            # esempio di una seduta: payoff e mappa del valore atteso
 python $S/bt_tp_garch.py out $S && python $S/fig_tp_garch.py out   # take profit con le regole GARCH, put credit spread a 45 giorni
 python $S/sintesi.py out                                      # sito.json (dati per tabelle e figure), figure
 python $S/costruisci_paper.py out $S/modelli build            # i due paper in LaTeX e PDF

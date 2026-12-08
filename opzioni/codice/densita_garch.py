@@ -25,14 +25,16 @@ def orizzonti(want, ud):
             if h >= 1: need.setdefault(pd.Timestamp(t), set()).add(h)
     return need
 
-def simula(g, pp, need, riduci, nsim=20000, seed=20261114):
+def simula(g, pp, need, riduci, nsim=20000, seed=20261114, hmax=None):
     """need: {data: insieme di orizzonti in sedute}. riduci(data, h, campione): funzione applicata al campione dei
-    rendimenti logaritmici cumulati (in %) a ogni orizzonte richiesto. Restituisce {(data, h): riduci(...)}."""
+    rendimenti logaritmici cumulati (in %) a ogni orizzonte richiesto. Restituisce {(data, h): riduci(...)}.
+    hmax: numero di passi delle innovazioni estratte per ogni stima; di norma l'orizzonte massimo di need. Passando
+    l'orizzonte massimo di un insieme più ampio si riproducono le traiettorie di quell'insieme anche per una sola data."""
     Q = {}
     gg = g.dropna(subset=['s2next'])
     blocco = np.searchsorted(pp.index.values, gg.index.values, side='right') - 1
     rng = np.random.default_rng(seed)
-    hmax = max(max(v) for v in need.values())
+    if hmax is None: hmax = max(max(v) for v in need.values())
     for b in np.unique(blocco):
         om, al, ga, be, nu = pp.iloc[b][['omega', 'alpha', 'gamma', 'beta', 'nu']]
         Z = rng.standard_t(nu, size=(hmax, nsim)) * np.sqrt((nu - 2) / nu)        # innovazioni con varianza unitaria

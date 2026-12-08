@@ -35,6 +35,7 @@ from scipy import stats
 sys.path.insert(0, sys.argv[2])
 from lib import hac_mean, rendimenti_operazioni, scala_mensile, statistiche_mensili
 from densita_garch import simula, orizzonti, sedute
+from valore_atteso import candidate, prezzi_simulati, attese_opzioni, spread
 
 out = sys.argv[1]
 FEE = 1.0                         # dollari per gamba e per contratto, come in stat_bt.py
@@ -75,12 +76,7 @@ for f in sorted(glob.glob(out + '/c2/*.parquet')):
 ch = pd.concat(parti, ignore_index=True); del parti
 cand = {}
 for (t, E), x in ch.groupby(['QUOTE_DATE', 'EXPIRE_DATE'], sort=False):
-    F = float(x.F.iloc[0]); S = float(x.UNDERLYING_LAST.iloc[0])
-    p = x[(x.STRIKE < F) & (x.P_BID > 0) & (x.P_ASK >= x.P_BID) & (-x.P_DX >= DMIN)].sort_values('STRIKE')
-    c = x[(x.STRIKE > F) & (x.C_BID > 0) & (x.C_ASK >= x.C_BID) & (x.C_DX >= DMIN)].sort_values('STRIKE')
-    cand[(giorno(t), giorno(E))] = dict(t=t, E=E, F=F, S=S,
-        Kp=p.STRIKE.to_numpy(float), bp=p.P_BID.to_numpy(float), ap=p.P_ASK.to_numpy(float), dp=(-p.P_DX).to_numpy(float),
-        Kc=c.STRIKE.to_numpy(float), bc=c.C_BID.to_numpy(float), ac=c.C_ASK.to_numpy(float), dc=c.C_DX.to_numpy(float))
+    cand[(giorno(t), giorno(E))] = dict(t=t, E=E, **candidate(x, DMIN))
 del ch
 np_ = np.array([len(c['Kp']) for c in cand.values()]); nc_ = np.array([len(c['Kc']) for c in cand.values()])
 print(f'coppie (seduta, scadenza) {len(cand)} | put candidate: mediana {np.median(np_):.0f}, massimo {np_.max()} | call candidate: mediana {np.median(nc_):.0f}, massimo {nc_.max()}', flush=True)
@@ -95,33 +91,13 @@ def attese(t, h, cum):
     """E[(K - S_T)^+] e E[(S_T - K)^+] per le candidate di tutte le scadenze a h sedute dalla data t."""
     ks = th.get((giorno(t), h))
     if not ks: return None
-    x = np.exp(cum / 100); x /= x.mean()                 # prezzo a scadenza / forward, con media 1
-    xs = np.sort(x); cs = np.concatenate([[0.0], np.cumsum(xs)]); N = len(xs)
-    for k in ks:
-        c = cand[k]; F = c['F']
-        kp = c['Kp'] / F; i = np.searchsorted(xs, kp)
-        c['fp'] = F * (kp * i - cs[i]) / N
-        kc = c['Kc'] / F; j = np.searchsorted(xs, kc)
-        c['fc'] = F * ((cs[N] - cs[j]) - kc * (N - j)) / N
+    xs, cs = prezzi_simulati(cum)                        # prezzo a scadenza / forward, con media 1, ordinato
+    for k in ks: attese_opzioni(cand[k], xs, cs)
     return None
 simula(g, pp, need, attese, NSIM, SEED)
 print('valori attesi calcolati per', sum('fp' in c for c in cand.values()), 'coppie', flush=True)
 
 # ---------------------------------------------------------------- scelta della combinazione
-def spread(K, b, a, f, lato):
-    """Tutti i vertical spread a credito di un lato: gamba venduta piu' vicina al forward, gamba comprata piu' lontana.
-    Restituisce indici (venduta, comprata), EV ai prezzi bid-ask, credito al prezzo medio, larghezza; solo spread con
-    credito medio e margine positivi."""
-    n = len(K)
-    if n < 2: return None
-    I, J = np.tril_indices(n, -1) if lato == 'P' else np.triu_indices(n, 1)   # put: venduta I > J; call: venduta I < J
-    m = 0.5 * (b + a)
-    ev = (b[I] - f[I]) - (a[J] - f[J]) - 2 * FEEP
-    cr = m[I] - m[J]; w = np.abs(K[I] - K[J])
-    ok = (cr > 0) & (w - cr > 0)
-    if not ok.any(): return None
-    return I[ok], J[ok], ev[ok], cr[ok], w[ok]
-
 ESCLUSE = dict(ic_margine_non_positivo=0)
 RAPPORTO_PCS = []                # diagnostica: max EV/margine tra i put credit spread di ogni (seduta, scadenza), criterio non usato
 def scegli(c):
@@ -138,12 +114,12 @@ def scegli(c):
         R['SP' if lato == 'P' else 'SC'] = (ev[i], [gg(i, -1)], 0.20 * S)
         ev = f - a - FEEP; i = int(np.argmax(ev))                                  # acquisto: margine = premio medio
         R['LP' if lato == 'P' else 'LC'] = (ev[i], [gg(i, 1)], 0.5 * (b[i] + a[i]))
-    P = spread(c['Kp'], c['bp'], c['ap'], c['fp'], 'P') if len(c['Kp']) else None
+    P = spread(c['Kp'], c['bp'], c['ap'], c['fp'], 'P', FEEP) if len(c['Kp']) else None
     if P is not None:
         I, J, ev, cr, w = P; i = int(np.argmax(ev))
         RAPPORTO_PCS.append(float(np.max(ev / (w - cr))))
         R['PCS'] = (ev[i], [gp(I[i], -1), gp(J[i], 1)], w[i] - cr[i])
-    C = spread(c['Kc'], c['bc'], c['ac'], c['fc'], 'C') if len(c['Kc']) else None
+    C = spread(c['Kc'], c['bc'], c['ac'], c['fc'], 'C', FEEP) if len(c['Kc']) else None
     if P is not None and C is not None:
         i, j = int(np.argmax(P[2])), int(np.argmax(C[2]))
         mg = max(P[4][i], C[4][j]) - P[3][i] - C[3][j]

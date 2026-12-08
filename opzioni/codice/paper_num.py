@@ -501,3 +501,29 @@ def tab_concl(S, lang):
             rows.append(' & '.join([nomi[fam] if i == 0 else '', r'$\Delta$' + fmt(float(p), 2, lang), f(100 * x['media_annua']), f(x['sharpe'], 2),
                                     f(100 * x['max_dd'], 0), f(100 * x['mese_peggiore'], 0, True)]) + r' \\' + (r' \midrule' if fam == 'SP' and i == len(CONCL_LIV) - 1 else ''))
     return '\n'.join(rows)
+
+# ---------------------------------------------------------------- esempio della scelta per valore atteso (fig_esempio_ev.py)
+MESI = {'it': ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
+        'en': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']}
+
+def carica_esev(out):
+    return json.load(open(out + '/esempio_ev.json'))
+
+def numeri_esev(X, lang):
+    """Numeri del paragrafo con l'esempio della scelta per valore atteso. Verifica le affermazioni del testo: maggioranza
+    di candidate a valore atteso positivo, legame inverso tra ROI e probabilità di max win, valore atteso positivo
+    concentrato a basso ROI, valore atteso pari a guadagno atteso più perdita attesa, credito incassato per intero."""
+    f = lambda x, d=1, sign=False: fmt(x, d, lang, sign)
+    mig = lambda x: f'{x:,.0f}'.replace(',', '.') if lang == 'it' else f'{x:,.0f}'          # migliaia, senza decimali
+    dec = lambda x, d=1: (f'{x:,.{d}f}'.replace(',', ' ').replace('.', '{,}').replace(' ', '.') if lang == 'it' else f'{x:,.{d}f}')
+    data = lambda s: f'{int(s[8:10])} {MESI[lang][int(s[5:7]) - 1]} {s[:4]}'
+    assert X['positive'] > X['candidate'] / 2 and X['corr_roi_prob'] < -0.5 and X['roi_medio_pos'] < X['roi_medio_neg']
+    assert abs(X['guadagno_atteso'] + X['perdita_attesa'] - X['ev']) < 1e-6 and X['ST'] > X['k_put'] and abs(X['esito'] - X['credito']) < 1e-6
+    assert 80 <= X['prob_max_win'] < 90          # il testo italiano scrive "dell'" davanti al numero
+    w = X['k_put'] - X['k_ala']
+    return dict(ex_data=data(X['data']), ex_scad=data(X['scadenza']), ex_S=dec(X['S']), ex_ncand=integer(X['candidate'], lang),
+                ex_npos=integer(X['positive'], lang), ex_kput=mig(X['k_put']), ex_kala=mig(X['k_ala']), ex_dput=f(X['delta_put'], 2),
+                ex_dala=f(X['delta_ala'], 2), ex_w=mig(w), ex_wpct=f(100 * w / X['F']), ex_cred=mig(X['credito']), ex_ml=mig(X['max_loss']),
+                ex_roi=f(X['roi']), ex_pmw=f(X['prob_max_win']), ex_ev=mig(X['ev']), ex_gain=mig(X['guadagno_atteso']),
+                ex_loss=mig(-X['perdita_attesa']), ex_corr=f(X['corr_roi_prob'], 2, True), ex_roipos=f(X['roi_medio_pos']),
+                ex_roineg=f(X['roi_medio_neg']), ex_ST=dec(X['ST']))
