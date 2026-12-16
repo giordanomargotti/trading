@@ -43,22 +43,12 @@ warnings.filterwarnings("ignore")
 # confrontare con la previsione GARCH a 21 sedute; None se non ce n'è uno.
 # ---------------------------------------------------------------------------
 ASSET = [
-    {"simbolo": "^GSPC", "nome": "S&P 500", "gruppo": "Indici azionari", "implicita": "^VIX"},
-    {"simbolo": "^NDX", "nome": "Nasdaq 100", "gruppo": "Indici azionari", "implicita": "^VXN"},
-    {"simbolo": "^STOXX50E", "nome": "Euro Stoxx 50", "gruppo": "Indici azionari", "implicita": None},
-    {"simbolo": "^GDAXI", "nome": "DAX", "gruppo": "Indici azionari", "implicita": None},
-    {"simbolo": "FTSEMIB.MI", "nome": "FTSE MIB", "gruppo": "Indici azionari", "implicita": None},
-    {"simbolo": "^FTSE", "nome": "FTSE 100", "gruppo": "Indici azionari", "implicita": None},
-    {"simbolo": "^N225", "nome": "Nikkei 225", "gruppo": "Indici azionari", "implicita": None},
+    {"simbolo": "TTF=F", "nome": "Gas TTF", "gruppo": "Energia", "implicita": None},
+    {"simbolo": "NG=F", "nome": "Gas Henry Hub", "gruppo": "Energia", "implicita": None},
     {"simbolo": "CL=F", "nome": "Petrolio WTI", "gruppo": "Energia", "implicita": "^OVX"},
     {"simbolo": "BZ=F", "nome": "Petrolio Brent", "gruppo": "Energia", "implicita": None},
-    {"simbolo": "NG=F", "nome": "Gas naturale Henry Hub", "gruppo": "Energia", "implicita": None},
-    {"simbolo": "TTF=F", "nome": "Gas TTF Amsterdam", "gruppo": "Energia", "implicita": None},
-    {"simbolo": "GC=F", "nome": "Oro", "gruppo": "Metalli", "implicita": "^GVZ"},
-    {"simbolo": "SI=F", "nome": "Argento", "gruppo": "Metalli", "implicita": None},
-    {"simbolo": "HG=F", "nome": "Rame", "gruppo": "Metalli", "implicita": None},
 ]
-NOMI_IMPLICITA = {"^VIX": "VIX", "^VXN": "VXN", "^OVX": "OVX", "^GVZ": "GVZ"}
+NOMI_IMPLICITA = {"^OVX": "OVX"}
 
 # Curve dei futures: contratti mensili su Yahoo, simbolo = radice + mese + anno + borsa
 # (per esempio NGZ26.NYM). Per il TTF si provano due radici.
@@ -67,9 +57,6 @@ CURVE = {
     "BZ=F": {"radici": ["BZ"], "borsa": ".NYM", "mesi": "FGHJKMNQUVXZ", "quanti": 12},
     "NG=F": {"radici": ["NG"], "borsa": ".NYM", "mesi": "FGHJKMNQUVXZ", "quanti": 12},
     "TTF=F": {"radici": ["TTF", "TFM"], "borsa": ".NYM", "mesi": "FGHJKMNQUVXZ", "quanti": 12},
-    "GC=F": {"radici": ["GC"], "borsa": ".CMX", "mesi": "GJMQVZ", "quanti": 6},
-    "SI=F": {"radici": ["SI"], "borsa": ".CMX", "mesi": "HKNUZ", "quanti": 5},
-    "HG=F": {"radici": ["HG"], "borsa": ".CMX", "mesi": "HKNUZ", "quanti": 5},
 }
 CODICI_MESE = "FGHJKMNQUVXZ"
 STORICO_CURVE_MAX = 300        # istantanee tenute per mercato in docs/curve.json
@@ -505,13 +492,9 @@ def nome_file_storia(simbolo: str) -> str:
 # Dati simulati (--demo): GJR-GARCH-t con parametri plausibili, per provare l'app
 # ---------------------------------------------------------------------------
 PARAM_DEMO = {
-    "Indici azionari": dict(omega=0.02, alpha=0.02, gamma=0.13, beta=0.89, nu=7.0, mu=0.03),
     "Energia": dict(omega=0.06, alpha=0.06, gamma=-0.02, beta=0.925, nu=4.5, mu=0.0),
-    "Metalli": dict(omega=0.02, alpha=0.04, gamma=-0.01, beta=0.95, nu=5.5, mu=0.02),
 }
-PREZZI_DEMO = {"^GSPC": 6800, "^NDX": 25000, "^STOXX50E": 5600, "^GDAXI": 24000, "FTSEMIB.MI": 43000,
-               "^FTSE": 9700, "^N225": 50000, "CL=F": 60, "BZ=F": 64, "NG=F": 4.3, "TTF=F": 31,
-               "GC=F": 4000, "SI=F": 48, "HG=F": 5.0}
+PREZZI_DEMO = {"CL=F": 60, "BZ=F": 64, "NG=F": 4.3, "TTF=F": 31}
 
 
 def simula(cfg: dict, seme: int) -> pd.DataFrame:

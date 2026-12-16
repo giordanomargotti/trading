@@ -1,23 +1,16 @@
 # Fat Tail
 
-Web app da installare sul telefono. Ogni mattina mostra le chiusure del giorno prima di 14 indici azionari e commodities, la loro volatilità, le code delle distribuzioni e cosa dice oggi la regola di trading seguita.
+Web app da installare sul telefono, solo mercati dell'energia: gas TTF, gas Henry Hub, petrolio WTI, petrolio Brent. Ogni mattina mostra le chiusure del giorno prima, la volatilità, le code delle distribuzioni e cosa dice oggi la regola di trading seguita.
 
 https://giordanomargotti.github.io/trading/
 
 ## Le tre pagine
 
-- **Main**: convessità e code grasse, persistenza della volatilità (emivita per mercato, grappoli e autocorrelazione), mercati con una seduta oltre 2σ.
-- **Strategia → Oggi** (segnali): la regola seguita, con la soglia d'ingresso per la prossima chiusura o, se una posizione è segnata come aperta, il livello d'uscita; dimensione della posizione rispetto al capitale e al lotto Fineco; prossima chiusura d'ufficio del CFD; diario delle operazioni chiuse. Sotto, i mercati con una seduta oltre 2σ.
-- **Mercati**: per ogni mercato quattro numeri chiave e sei riquadri da aprire:
-  - chiusura di domani: distribuzione prevista, intervalli al 90% e al 98%;
-  - volatilità: realizzata a 21 sedute, EWMA (λ 0,94), GJR-GARCH(1,1) con t di Student, implicita (VIX, VXN, OVX, GVZ);
-  - grappoli di volatilità: rendimenti con la fascia di ±2σ prevista, autocorrelazione dell'ampiezza e della direzione;
-  - curva e scadenze: prossimi contratti, contango o backwardation, roll, rinnovo del CFD (petrolio, gas, metalli);
-  - distribuzione e code: istogramma con gaussiana e t, sedute oltre 2-5σ, indice di coda α di Hill, VaR ed ES;
-  - prezzo dell'ultimo anno.
-- **Strategia**: contrarian, trend following (su shock in σ o su rottura) o combinata secondo la fase di mercato, con stop, trailing, target, durata, spread, finanziamento e filtro sul verso della curva. Risultati storici in R, per fase di mercato e per volatilità all'ingresso, 200 operazioni simulate; un pulsante porta la regola nella scheda Oggi della Strategia.
+- **Main**: convessità e code grasse (profili di rendimento), movimento di oggi dei quattro mercati in σ (bordo verde oltre 2σ), persistenza della volatilità (emivita GARCH).
+- **Mercato**: selettore dei quattro mercati; per ognuno chiusura di domani, volatilità (realizzata, EWMA, GJR-GARCH t, OVX per il WTI), grappoli di volatilità in % o in σ, curva e scadenze, volatilità per mese dell'anno, distribuzione e code, prezzo.
+- **Strategia**: regola di partenza per mercato (Henry Hub: trend following solo short su shock di 2σ; TTF: trend su rottura a 55 sedute, stop 3σ, trailing 4σ; WTI e Brent: trend following, da verificare). Schede Regola, Risultati, Oggi; in Oggi soglie per la prossima chiusura, dimensione della posizione, diario e calendario (report EIA, chiusura d'ufficio del CFD).
 
-Il nome in alto apre una scheda su convessità e code grasse. Ogni riquadro ha un «Come si legge». Le scelte restano salvate sul telefono.
+Palette nero, grigio, verde chiaro; caratteri Inter e Space Grotesk inclusi nel sito (licenza SIL OFL), quindi funziona anche offline.
 
 Un workflow di GitHub Actions scarica i dati da Yahoo Finance (e dall'EIA lo storico dei contratti NYMEX) dal martedì al sabato alle 05:17 UTC, ricalcola tutto e pubblica il sito su GitHub Pages. È tutto gratuito con un repository pubblico.
 

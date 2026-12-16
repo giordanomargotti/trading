@@ -4,49 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fat Tail</title>
-<meta name="description" content="Volatilità, code e strategie su indici e commodities, con le chiusure di ogni giorno">
-<meta name="theme-color" content="#184f95">
+<meta name="description" content="Volatilità, code e strategie su gas e petrolio, con le chiusure di ogni giorno">
+<meta name="theme-color" content="#0a0c0b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fat Tail">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{
-  color-scheme:light;
-  --bg:#f9f9f7;--surface:#fcfcfb;--surface2:#f1f0ec;--text:#0b0b0b;--text2:#52514e;--muted:#898781;
-  --grid:#e1e0d9;--axis:#c3c2b7;--border:rgba(11,11,11,.10);
-  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--neg:#e34948;
-  --up:#006300;--down:#d03b3b;--chip-bg:rgba(250,178,25,.24);--chip-text:#6b4a00;
-  --accent:#184f95;--on-accent:#ffffff;
-}
-@media (prefers-color-scheme:dark){:root{
   color-scheme:dark;
-  --bg:#0d0d0d;--surface:#1a1a19;--surface2:#242422;--text:#f0efec;--text2:#c3c2b7;--muted:#898781;
-  --grid:#2c2c2a;--axis:#383835;--border:rgba(255,255,255,.10);
-  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--neg:#e66767;
-  --up:#0ca30c;--down:#e66767;--chip-bg:rgba(250,178,25,.18);--chip-text:#fab219;
-  --accent:#6da7ec;--on-accent:#0d0d0d;
-}}
+  --bg:#0a0c0b;--surface:#121614;--surface2:#1a1f1d;--text:#eef2ef;--text2:#9ba5a0;--muted:#7d8682;
+  --grid:#1f2422;--axis:#2e3532;--border:#262c29;
+  --s1:#b6f09c;--s2:#8e9893;--s3:#5e6763;--neg:#5e6763;
+  --up:#b6f09c;--down:#9ba5a0;--chip-bg:rgba(182,240,156,.14);--chip-text:#b6f09c;
+  --accent:#b6f09c;--on-accent:#0a0c0b;
+  --titoli:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
-h1{font-size:20px;font-weight:500;margin:0}
+h1{font:600 24px/1.15 var(--titoli);letter-spacing:-.02em;margin:0}
 h2{font-size:13px;font-weight:500;color:var(--text2);margin:20px 4px 6px}
-h3{font-size:16px;font-weight:500;margin:0 0 2px}
+h3{font:600 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);margin:0 0 10px}
 p{margin:0}
 button{font:inherit;color:inherit}
 .testa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 2px}
 .meta{font-size:13px;color:var(--text2)}
 .azioni{display:flex;gap:6px}
-.btn{background:transparent;border:.5px solid var(--axis);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:36px}
+.btn{background:transparent;border:1px solid var(--axis);border-radius:12px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:36px}
 .btn:active{transform:scale(.98)}
 .avviso{background:var(--chip-bg);color:var(--chip-text);border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0}
 .errore{background:rgba(227,73,72,.12);color:var(--down);border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0}
-.lista{background:var(--surface);border:.5px solid var(--border);border-radius:12px;overflow:hidden}
+.lista{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden}
 .riga{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:transparent;border:0;border-bottom:.5px solid var(--border);text-align:left;cursor:pointer;min-height:56px}
 .riga:last-child{border-bottom:0}
 .riga:active{background:var(--surface2)}
@@ -59,16 +53,15 @@ button{font:inherit;color:inherit}
 .spark{flex:0 0 64px;height:24px}
 .chip{display:inline-flex;align-items:center;gap:3px;background:var(--chip-bg);color:var(--chip-text);border-radius:6px;padding:0 6px;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
 .chip svg{width:10px;height:10px}
-.indietro{background:none;border:0;color:var(--accent);padding:8px 0;font-size:15px;cursor:pointer;min-height:44px}
 .hero{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
-.hero .prezzo{font-size:28px;font-weight:500}
-.card{background:var(--surface);border:.5px solid var(--border);border-radius:12px;padding:14px 14px 12px;margin:12px 0}
+.hero .prezzo{font:600 44px/1 var(--titoli);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;margin:12px 0}
 .nota{font-size:13px;color:var(--text2);margin:2px 0 10px}
 .piccolo{font-size:12px;color:var(--text2)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
-.tile{background:var(--surface2);border-radius:8px;padding:8px 10px}
+.tile{background:var(--surface2);border-radius:14px;padding:12px}
 .tile .l{font-size:12px;color:var(--text2)}
-.tile .v{font-size:20px;font-weight:500}
+.tile .v{font:600 20px/1.2 var(--titoli);font-variant-numeric:tabular-nums}
 .tile .s{font-size:12px;color:var(--text2)}
 .grafico{position:relative;width:100%}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin:6px 0}
@@ -76,14 +69,14 @@ button{font:inherit;color:inherit}
 .q{display:inline-block;width:10px;height:10px;border-radius:2px}
 .lin{display:inline-block;width:16px;height:0;border-top:2px solid}
 .lin.tr{border-top-style:dashed}
-.seg{display:inline-flex;background:var(--surface2);border-radius:8px;padding:2px;gap:2px}
-.seg button{border:0;background:transparent;border-radius:6px;padding:6px 10px;font-size:13px;color:var(--text2);cursor:pointer;min-height:32px}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 0 0 .5px var(--border)}
+.seg{display:inline-flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:9px;white-space:nowrap;padding:6px 10px;font-size:13px;color:var(--text2);cursor:pointer;min-height:32px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:600}
 .controlli{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-th{font-weight:500;color:var(--text2);text-align:right;padding:6px 4px;border-bottom:.5px solid var(--border)}
+th{font-weight:500;color:var(--text2);text-align:right;padding:6px 4px;border-bottom:1px solid var(--border)}
 th:first-child,td:first-child{text-align:left}
-td{text-align:right;padding:6px 4px;border-bottom:.5px solid var(--border)}
+td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--border)}
 tr:last-child td{border-bottom:0}
 .kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px;margin-top:8px}
 .kv dt{color:var(--text2)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
@@ -92,14 +85,14 @@ summary{cursor:pointer;color:var(--accent);padding:6px 0}
 .sezione-testo p{font-size:14px;margin:0 0 10px}
 .sezione-testo b{font-weight:500}
 .vuoto{text-align:center;color:var(--text2);padding:48px 12px}
-.azione{display:block;width:100%;text-align:center;background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:12px;font-size:15px;font-weight:500;margin:12px 0;cursor:pointer;min-height:44px}
+.azione{display:block;width:100%;text-align:center;background:var(--accent);color:var(--on-accent);border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:600;margin:12px 0;cursor:pointer;min-height:44px}
 .cursore{display:grid;grid-template-columns:112px minmax(0,1fr) 64px;align-items:center;gap:8px;margin:4px 0;font-size:13px}
 .cursore label{color:var(--text2)}
 .cursore output{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
 .chip-btn{background:var(--surface2);border:0;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:32px}
-.regola{background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:13px;margin:10px 0 4px}
+.regola{background:var(--surface2);border-radius:14px;padding:10px 12px;font-size:13px;margin:10px 0 4px}
 .piede{font-size:12px;color:var(--muted);margin-top:16px}
 /* ----- struttura: barra in basso, riquadri che si aprono, foglio delle spiegazioni ----- */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -107,10 +100,10 @@ main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .marchio{font-size:22px;font-weight:600;letter-spacing:-.01em}
 .marchio button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;min-height:36px}
 .marchio svg{width:44px;height:18px;color:var(--accent)}
-.barra{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:.5px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.barra{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;background:rgba(26,31,29,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:22px;max-width:536px;margin:0 auto}
 .barra-int{display:flex;max-width:560px;margin:0 auto}
 .barra a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;font-size:11px;color:var(--text2);text-decoration:none;min-height:54px}
-.barra a[aria-current="page"]{color:var(--accent);font-weight:500}
+.barra a[aria-current="page"]{color:var(--accent);font-weight:600}
 .barra svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .link{background:none;border:0;color:var(--accent);padding:8px 0;font-size:14px;cursor:pointer;min-height:44px;text-align:left}
 .fila{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}
@@ -119,39 +112,56 @@ main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .azione.sec{background:transparent;color:var(--accent);border:.5px solid var(--axis)}
 .avviso .azione{margin:10px 0 2px}
 details.piega{padding:0;margin:8px 0;font-size:inherit}
-details.piega>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 16px;column-gap:10px;align-items:center;padding:11px 14px;color:var(--text);min-height:56px}
+details.piega>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 16px;column-gap:10px;row-gap:4px;align-items:center;padding:16px 18px;color:var(--text);min-height:56px}
 details.piega>summary::-webkit-details-marker{display:none}
-.p-t{font-size:15px;font-weight:500}
+.p-t{font:600 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--text2)}
 .p-s{grid-column:1;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p-f{grid-column:2;grid-row:1 / span 2;width:16px;height:16px;color:var(--muted);transition:transform .15s}
 details.piega[open]>summary .p-f{transform:rotate(90deg)}
 details.piega[open]>summary .p-s{white-space:normal}
-.p-c{padding:0 14px 12px}
+.p-c{padding:0 18px 16px}
 .chiave .tile .v{font-size:17px}
-.fissa{position:sticky;top:0;z-index:10;background:var(--bg);margin:0 -16px;padding:8px 16px;border-bottom:.5px solid var(--border)}
-.fissa select,.card > select{font:inherit;font-size:16px;font-weight:500;color:var(--text);background:var(--surface);border:.5px solid var(--axis);border-radius:8px;padding:6px 8px;max-width:100%;min-height:38px}
+.fissa{position:sticky;top:0;z-index:10;background:var(--bg);margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--border)}
+.fissa select,.card > select{font:inherit;font-size:16px;font-weight:500;color:var(--text);background:var(--surface);border:1px solid var(--axis);border-radius:12px;padding:6px 8px;max-width:100%;min-height:38px}
 .seg.largo{display:flex;margin-top:8px}
 .seg.largo button{flex:1}
 .esito{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums;margin-top:8px;min-height:20px}
 .esito b{color:var(--text);font-weight:500}
 .term{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .chip-btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
-dialog.foglio{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:88vh;border-radius:16px 16px 0 0;background:var(--surface);color:var(--text)}
+dialog.foglio{border:1px solid var(--border);padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:88vh;border-radius:22px 22px 0 0;background:var(--surface);color:var(--text)}
 dialog.foglio::backdrop{background:rgba(0,0,0,.45)}
 .foglio-int{padding:18px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;max-height:88vh}
-.foglio-int h2{font-size:17px;font-weight:500;color:var(--text);margin:0 0 10px;outline:none}
+.foglio-int h2{font:600 19px/1.2 var(--titoli);color:var(--text);margin:0 0 10px;outline:none}
 .foglio-int p{font-size:14px;margin:0 0 10px}
 .foglio-int b{font-weight:500}
 .foglio-int label{display:block;font-size:13px;color:var(--text2);margin:10px 0 4px}
 .foglio-int input[type=date],.foglio-int select{font:inherit;font-size:16px;color:var(--text);background:var(--surface2);border:.5px solid var(--axis);border-radius:8px;padding:8px;min-height:40px;width:100%}
 @media (prefers-reduced-motion:reduce){.p-f{transition:none}}
+/* ----- energia: Main, selettore dei mercati, tessere ----- */
+.titolo-main{font:700 34px/1.05 var(--titoli);letter-spacing:-.025em;margin:14px 0 8px}
+.titolo-main span{color:var(--accent)}
+.oggi4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.t4{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:14px;cursor:pointer;min-height:44px;color:var(--text)}
+.t4.caldo{border-color:var(--accent)}
+.t4 .n{font-size:12px;font-weight:500;color:var(--text2)}
+.t4 .z{font:600 28px/1 var(--titoli);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.t4.caldo .z{color:var(--accent)}
+.t4 .s{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--text2)}
+.selettore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--surface);border:1px solid var(--border);margin:8px 0 4px}
+.selettore button{border:0;border-radius:12px;min-height:40px;padding:0 4px;background:transparent;color:var(--text2);font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.selettore button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.cal{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.cal:last-child{border-bottom:0}
+.cal span:last-child{color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal.vicino span:last-child{color:var(--accent)}
 </style>
 </head>
 <body>
 <main id="app"><p class="vuoto">Carico i dati…</p></main>
 <nav class="barra" aria-label="Sezioni"><div class="barra-int">
   <a href="#main" id="nav-main"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>Main</a>
-  <a href="#mercati" id="nav-mercati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5l5.5-6.5 4 3.5L20 5.5"/><path d="M3 20.5h18"/></svg>Mercati</a>
+  <a href="#mercati" id="nav-mercati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5l5.5-6.5 4 3.5L20 5.5"/><path d="M3 20.5h18"/></svg>Mercato</a>
   <a href="#strategia" id="nav-strategia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v5.4m0 5.2V20M12 4v1.4m0 5.2V20M19 4v9.4m0 5.2V20"/><circle cx="5" cy="12" r="2.6"/><circle cx="12" cy="8" r="2.6"/><circle cx="19" cy="16" r="2.6"/></svg>Strategia</a>
 </div></nav>
 <dialog class="foglio" id="foglio" aria-labelledby="foglio-titolo"><div class="foglio-int" id="foglio-int"></div></dialog>
@@ -240,7 +250,7 @@ function alfa(hex, a) {
 }
 function impostaChart() {
   const c = colori();
-  Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  Chart.defaults.font.family = 'Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   Chart.defaults.font.size = 11;
   Chart.defaults.color = c.muted;
   Chart.defaults.animation = false;
@@ -314,34 +324,11 @@ async function avvia() {
 }
 
 /* ---------- elenco ---------- */
-function sparkline(valori) {
-  const v = valori.filter(x => x != null).slice(-60);
-  if (v.length < 2) return "";
-  const min = Math.min(...v), max = Math.max(...v), w = 64, h = 24, k = max - min || 1;
-  const pts = v.map((y, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 2 - (y - min) / k * (h - 4)).toFixed(1)}`).join(" ");
-  return `<svg class="spark" viewBox="0 0 64 24" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--text2)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-}
 const ICONA_ALLERTA = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 9h-9z" fill="currentColor"/></svg>`;
 function chipZ(z) {
   if (z == null || Math.abs(z) < 2) return "";
   return `<span class="chip" title="Movimento di ieri oltre 2σ">${ICONA_ALLERTA}${sigma(z)}</span>`;
 }
-function rigaAsset(a) {
-  if (a.stato === "errore") {
-    return `<button class="riga" disabled><span class="r-sx"><span class="r-nome">${esc(a.nome)}</span>
-      <span class="r-sub">Dati non disponibili</span></span></button>`;
-  }
-  const u = a.ultimo, cl = u.var > 0 ? "su" : u.var < 0 ? "giu" : "";
-  const volG = a.vol.garch_domani != null ? a.vol.garch_domani : a.vol.ewma;
-  const vecchio = a.stato === "vecchio" ? `<span class="chip">dati del ${dataIt(u.data, {day: "numeric", month: "short"})}</span>` : "";
-  return `<button class="riga" onclick="apri('${esc(a.simbolo)}')" aria-label="${esc(a.nome)}: ${prezzo(u.chiusura)}, ${pct(u.var)}">
-    <span class="r-sx"><span class="r-nome">${esc(a.nome)}</span>
-      <span class="r-sub"><span>vol ${volp(volG)}</span><span>z ${sigma(u.z)}</span>${chipZ(u.z)}${vecchio}</span></span>
-    ${sparkline(a.serie.chiusura)}
-    <span class="r-dx"><span class="r-prezzo">${prezzo(u.chiusura)}</span><span class="${cl}" style="font-size:13px">${pct(u.var)}</span></span>
-  </button>`;
-}
-
 /* ---------- pezzi comuni ---------- */
 const riga = (dt, dd) => `<dt>${dt}</dt><dd>${dd}</dd>`;
 const tessera = (l, v, s) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
@@ -382,6 +369,8 @@ const PRESET = {
   "Combinata": {strategia: "combinata", ingresso: "shock", lato: "entrambi", k: 2, S: 2, T: 3, G: 0, H: 0},
   /* dalla ricerca: l'unico esempio positivo in tutte le prove, con la σ usata nella ricerca */
   "Trend following solo short": {strategia: "trend", ingresso: "shock", lato: "short", k: 2, S: 2, T: 3, G: 0, H: 0, sigma: "ewma"},
+  /* dai test sul TTF: positiva in tutte e due le metà della storia */
+  "Trend su rottura, stop 3σ": {strategia: "trend", ingresso: "rottura", Nr: 55, lato: "entrambi", k: 2, S: 3, T: 4, G: 0, H: 0, sigma: "ewma"},
 };
 /* Finanziamento Fineco dei CFD su materie prime tenuti oltre la giornata: Euribor 1 mese (circa 2,2%)
    + 2,95% annuo addebitato sui long; Euribor − 2,95% accreditato sugli short, cioè oggi un addebito
@@ -390,7 +379,13 @@ stato.lab = {...PRESET["Contrarian con trailing"], sigma: "garch", periodo: "tut
   N: 60, fase: "tutte", dirTrend: "tutte", indicatore: "forza", Nr: 55, finanz: 5.15, finanzShort: 0.75, capitale: 1000};
 /* spread di andata e ritorno di partenza per mercato, in %: KID Fineco sul gas 19 € per lato su
    10.000 €; mark-up 0,10% per lato sul petrolio più lo spread del mercato */
-const COSTO_DEFAULT = {"NG=F": 0.4, "TTF=F": 0.4, "CL=F": 0.25, "BZ=F": 0.25, "GC=F": 0.15, "SI=F": 0.2, "HG=F": 0.2};
+const COSTO_DEFAULT = {"NG=F": 0.4, "TTF=F": 0.4, "CL=F": 0.25, "BZ=F": 0.25};
+const BREVE = {"TTF=F": "TTF", "NG=F": "Henry Hub", "CL=F": "WTI", "BZ=F": "Brent"};
+const breve = a => BREVE[a.simbolo] || a.nome;
+/* regola di partenza quando si apre la Strategia su un mercato: quella emersa dai test con verifica
+   sulla seconda metà della storia (Henry Hub, TTF); su WTI e Brent l'esempio Trend following */
+const REGOLA_MERCATO = {"NG=F": "Trend following solo short", "TTF=F": "Trend su rottura, stop 3σ",
+  "CL=F": "Trend following", "BZ=F": "Trend following"};
 /* lotti dei CFD Fineco: moltiplicatore = dollari per punto di prezzo */
 const LOTTI_FINECO = {"NG=F": {nome: "CFD Gas naturale di Fineco", molt: 500},
   "CL=F": {nome: "CFD Petrolio di Fineco", molt: 50}, "BZ=F": {nome: "CFD Petrolio Brent di Fineco", molt: 50}};
@@ -482,9 +477,9 @@ function descriviRegole(p) {
 /* ---------- spiegazioni: un foglio che sale dal basso ---------- */
 const CORPO_CONVESSITA = `
     <p class="piccolo">Rendimento di tre profili al variare del mercato. Curve di esempio sul lato del rialzo; per una posizione short i due lati si scambiano.</p>
-    <div class="legenda"><span><i class="lin" style="border-color:var(--s1)"></i>Lineare</span>
-      <span><i class="lin" style="border-color:var(--s2)"></i>Concava (fragile)</span>
-      <span><i class="lin" style="border-color:var(--s3)"></i>Convessa (antifragile)</span></div>
+    <div class="legenda"><span><i class="lin" style="border-color:var(--s1);border-top-width:3px"></i>Convessa</span>
+      <span><i class="lin tr" style="border-color:var(--text2)"></i>Lineare</span>
+      <span><i class="lin" style="border-color:var(--s3)"></i>Concava</span></div>
     <div class="grafico" style="height:300px"><canvas id="gConv" role="img" aria-label="Rendimento di un profilo convesso, di uno lineare e di uno concavo al variare del mercato"></canvas></div>
     <table style="margin:6px 0 14px"><thead><tr><th>Mercato</th><th>−40%</th><th>+40%</th></tr></thead><tbody>
       <tr><td>Convessa</td><td>−10%</td><td>+86%</td></tr><tr><td>Lineare</td><td>−40%</td><td>+40%</td></tr><tr><td>Concava</td><td>−54%</td><td>+10%</td></tr></tbody></table>
@@ -515,7 +510,7 @@ const INFO = {
     <p><b>Realizzata.</b> Radice della media dei rendimenti al quadrato delle ultime ${p.finestra_realizzata} sedute, per √${p.giorni_anno}.</p>
     <p><b>EWMA.</b> Media esponenziale dei rendimenti al quadrato con λ = ${nf(p.lambda_ewma, 2)}, come in RiskMetrics. Reagisce in fretta e non ha un livello di lungo periodo.</p>
     <p><b>GJR-GARCH(1,1) con t di Student.</b> La varianza di domani dipende da una base (ω), dallo shock di oggi (α), da un termine in più per gli shock negativi (γ) e dalla varianza di oggi (β). Persistenza = α + γ/2 + β. L'emivita è il numero di sedute in cui uno shock di volatilità si dimezza. γ può essere negativo: sulle commodity spesso sono i rialzi ad alzare la volatilità.</p>
-    <p><b>Implicita.</b> VIX, VXN, OVX e GVZ sono volatilità implicite a 30 giorni (OVX e GVZ dalle opzioni sugli ETF USO e GLD). La differenza con il GARCH a ${p.orizzonte_mese} sedute misura in modo approssimato il premio per il rischio di varianza.</p>`]; },
+    <p><b>Implicita.</b> OVX è la volatilità implicita a 30 giorni del petrolio, dalle opzioni sull'ETF USO. La differenza con il GARCH a ${p.orizzonte_mese} sedute misura in modo approssimato il premio per il rischio di varianza.</p>`]; },
   grappoli: ["Grappoli di volatilità", `
     <p>Barre: rendimenti giornalieri. Linee: fascia di ±2σ prevista la sera prima. Le sedute grandi arrivano a gruppi e la fascia si allarga con loro.</p>
     <p>Sotto, l'autocorrelazione per ritardi da 1 a 60 sedute: dei rendimenti in valore assoluto (quanto si muove il prezzo) e dei rendimenti con il segno (in che verso). Dentro la fascia grigia, ±2/√n, è rumore.</p>
@@ -558,7 +553,7 @@ const INFO = {
   dati: () => { const d = stato.dati; return ["Dati e limiti", `
     <p>Fonte: ${esc(d.fonte)}. Aggiornamento automatico ogni mattina, da martedì a sabato, con le chiusure del giorno prima. Ultimo aggiornamento: ${new Date(d.generato).toLocaleString("it-IT", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}.</p>
     <p>Rendimenti logaritmici tra chiusure consecutive, dal ${dataBreve(d.inizio)} o dall'inizio della serie.</p>
-    <p>Gas Henry Hub e WTI: serie rinnovata a ogni scadenza del CFD. Brent, TTF e metalli: serie del future più vicino senza rettifica per il cambio di contratto; nei giorni di cambio compaiono salti che non sono rendimenti veri, soprattutto sul TTF.</p>
+    <p>Gas Henry Hub e WTI: serie rinnovata a ogni scadenza del CFD. Brent e TTF: serie del future più vicino senza rettifica per il cambio di contratto; nei giorni di cambio compaiono salti che non sono rendimenti veri, soprattutto sul TTF.</p>
     <p>I dati possono contenere errori o arrivare in ritardo. L'app non invia ordini e non è una consulenza finanziaria.</p>`]; },
   convessita: ["Convessità e code grasse", CORPO_CONVESSITA],
 };
@@ -591,10 +586,10 @@ function graficoConvessita() {
   const xs = Array.from({length: 101}, (_, i) => i - 50), pari = Math.sqrt(10 / 0.06);
   const linea = (nome, colore, f) => ({label: nome, data: xs.map(x => ({x, y: f(x)})), borderColor: colore, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4});
   const punti = [
-    {x: -40, y: conv(-40), colore: c.s3, testo: "Perdita fissa −10%", dx: -24, dy: -15, align: "left"},
-    {x: 40, y: conv(40), colore: c.s3, testo: "Guadagno aperto +86%", dx: -10, dy: 0, align: "right"},
-    {x: pari, y: 0, colore: c.s3, testo: "Pareggio", dx: 9, dy: 13, align: "left"},
-    {x: -40, y: conc(-40), colore: c.s2, testo: "Crollo −54%", dx: 10, dy: 0, align: "left"},
+    {x: -40, y: conv(-40), colore: c.s1, testo: "Perdita fissa −10%", dx: -24, dy: -15, align: "left"},
+    {x: 40, y: conv(40), colore: c.s1, testo: "Guadagno aperto +86%", dx: -10, dy: 0, align: "right"},
+    {x: pari, y: 0, colore: c.s1, testo: "Pareggio", dx: 9, dy: 13, align: "left"},
+    {x: -40, y: conc(-40), colore: c.text2, testo: "Crollo −54%", dx: 10, dy: 0, align: "left"},
   ];
   const nomi = [
     {x: 47.4, y: conv(47.4), testo: "Convessa", dx: -9, dy: 0, align: "right", forte: true},
@@ -619,7 +614,7 @@ function graficoConvessita() {
     ctx.restore();
   }};
   return new Chart(cv, {type: "line", data: {datasets: [
-      linea("Lineare", c.s1, x => x), linea("Concava", c.s2, conc), linea("Convessa", c.s3, conv),
+      {...linea("Lineare", c.text2, x => x), borderDash: [4, 4], borderWidth: 1.5}, linea("Concava", c.s3, conc), {...linea("Convessa", c.s1, conv), borderWidth: 3},
       {data: punti.map(p => ({x: p.x, y: p.y})), showLine: false, pointRadius: 5, pointHoverRadius: 5,
         pointBackgroundColor: punti.map(p => p.colore), pointBorderColor: c.surface, pointBorderWidth: 2}]},
     options: {parsing: false, interaction: {mode: "index", intersect: false},
@@ -661,6 +656,26 @@ function htmlScadenza(a) {
   if (rt && rt.prossimo_roll) v.push(`CFD di ${meseIt(rt.prossimo_roll.consegna)}: chiusura d'ufficio il ${dataBreve(rt.prossimo_roll.data)}. Per restare in posizione va riaperto sul contratto successivo, con un nuovo spread.`);
   if (cv) v.push(`Curva in ${cv.struttura}: il passaggio al contratto successivo favorisce ${cv.struttura === "contango" ? "lo short" : "il long"} (secondo contratto ${pct(cv.spread12, 1)} sul primo).`);
   return v.map(t => `<p class="piccolo" style="margin-top:8px">${t}</p>`).join("");
+}
+/* prossimi eventi del mercato: report settimanali EIA (ore 16:30 italiane, di norma; slittano nelle settimane con festivi USA)
+   e chiusura d'ufficio del CFD, dove la serie è rinnovata */
+function prossimoGiorno(da, gs) {             /* gs: 0 domenica … 6 sabato */
+  const d = new Date(da); d.setHours(12, 0, 0, 0);
+  for (let i = 1; i <= 7; i++) { d.setDate(d.getDate() + 1); if (d.getDay() === gs) return new Date(d); }
+}
+function htmlCalendario(a) {
+  const oggi = new Date(), ev = [];
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  if (a.simbolo === "NG=F" || a.simbolo === "TTF=F") ev.push({t: "Report EIA scorte di gas", d: iso(prossimoGiorno(oggi, 4)), ora: " · 16:30"});
+  if (a.simbolo === "CL=F" || a.simbolo === "BZ=F") ev.push({t: "Report EIA scorte di petrolio", d: iso(prossimoGiorno(oggi, 3)), ora: " · 16:30"});
+  const rt = a.rettifica;
+  if (rt && rt.prossimo_roll) ev.push({t: "Chiusura d'ufficio del CFD", d: rt.prossimo_roll.data, ora: ""});
+  if (!ev.length) return "";
+  ev.sort((x, y) => x.d < y.d ? -1 : 1);
+  const giorni = d => Math.round((new Date(d + "T12:00:00") - oggi) / 864e5);
+  return `<section class="card"><h3>Calendario</h3>
+    ${ev.map(e => `<div class="cal${giorni(e.d) <= 3 ? " vicino" : ""}"><span>${e.t}</span><span>${dataBreve(e.d)}${e.ora}</span></div>`).join("")}
+    <p class="piccolo" style="margin-top:8px">Report EIA: di norma mercoledì (petrolio) e giovedì (gas), 16:30 italiane; si spostano nelle settimane con festivi negli Stati Uniti. Il TTF reagisce anche al report sul gas americano.</p></section>`;
 }
 /* personale: la regola è quella seguita, quindi conta la posizione segnata dall'utente */
 function htmlSegnale(a, st, p, personale) {
@@ -709,7 +724,7 @@ function htmlSegnale(a, st, p, personale) {
         ${z.short ? riga("Distanza dalla soglia short", pct(z.short.prezzo / P - 1, 1)) : ""}
         ${z.long ? riga("Distanza dalla soglia long", pct(z.long.prezzo / P - 1, 1)) : ""}</dl>`;
   }
-  if (z && z.sigma) html += `<h3 style="font-size:14px;margin-top:14px">Dimensione di un nuovo ingresso</h3>${htmlDimensione(a, p, z.sigma, P)}`;
+  if (z && z.sigma) html += `<h3 style="margin-top:16px">Dimensione di un nuovo ingresso</h3>${htmlDimensione(a, p, z.sigma, P)}`;
   html += htmlScadenza(a);
   const ult = ris.ops.length ? ris.ops[ris.ops.length - 1] : null;
   if (!personale && ult && ult.motivo === "aperta") {
@@ -762,22 +777,28 @@ function mercatoMain() {
   return v.find(x => x.simbolo === stato.mainSim) || v.find(x => x.simbolo === stato.seguita.sim) || v[0] || null;
 }
 function cambiaMain(sim) { stato.mainSim = sim; ricorda(); const y = window.scrollY; rotta(); window.scrollTo(0, y); }
+function tessere4() {
+  const v = stato.dati.asset.filter(a => a.stato !== "errore" && a.ultimo);
+  return `<div class="oggi4">${v.map(a => {
+    const z = a.ultimo.z, caldo = z != null && Math.abs(z) >= 2;
+    const sg = a.domani && a.domani.sigma != null ? `σ ${pctNoSegno(a.domani.sigma, 1)}` : "";
+    return `<button class="t4${caldo ? " caldo" : ""}" onclick="apri('${esc(a.simbolo)}')" aria-label="${esc(a.nome)}: ${sigma(z)}">
+      <span class="n">${esc(a.nome)}</span><span class="z">${sigma(z)}</span>
+      <span class="s"><span>${sg}</span><span>${a.curva ? a.curva.struttura : ""}</span></span></button>`; }).join("")}</div>`;
+}
 async function paginaMain() {
-  const d = stato.dati, a = mercatoMain(), mercati = d.asset.filter(x => x.storia && x.ultimo);
+  const d = stato.dati;
   const conEmivita = d.asset.filter(x => x.garch && x.garch.emivita);
   app.innerHTML = `
     ${testata("Fat Tail", `<button class="btn" onclick="avvia()">Ricarica</button>`)}
     ${d.demo ? `<div class="avviso">Dati simulati di prova. Al primo aggiornamento automatico arrivano le chiusure vere.</div>` : ""}
-    <section class="card"><h3>Convessità e code grasse</h3>${CORPO_CONVESSITA}</section>
-    <section class="card"><h3>Persistenza della volatilità</h3>
-      ${conEmivita.length ? `<p class="nota">Emivita di uno shock di volatilità: sedute perché metà dell'effetto si riassorba, secondo il GARCH di ogni mercato.</p>
-        <div class="grafico" style="height:${40 + 24 * conEmivita.length}px"><canvas id="gEmivita" role="img" aria-label="Emivita di uno shock di volatilità per mercato"></canvas></div>` : ""}
-      ${a ? `<h3 style="font-size:14px;margin-top:16px">Grappoli su un mercato</h3>
-        <select aria-label="Mercato" onchange="cambiaMain(this.value)" style="margin-bottom:10px">
-          ${mercati.map(m => `<option value="${esc(m.simbolo)}"${m.simbolo === a.simbolo ? " selected" : ""}>${esc(m.nome)}</option>`).join("")}</select>
-        ${corpoGrappoli(a)}` : ""}
-    </section>
-    ${htmlMovimenti()}
+    <h2 class="titolo-main">Convessità e<br><span>code grasse</span></h2>
+    <section class="card"><h3>Profili di rendimento</h3>${CORPO_CONVESSITA}</section>
+    <section class="card"><h3>Movimento di oggi</h3>${tessere4()}
+      <p class="piccolo" style="margin-top:10px">Bordo verde: seduta oltre 2σ. Tocca un mercato per aprirlo.</p></section>
+    ${conEmivita.length ? `<section class="card"><h3>Persistenza della volatilità</h3>
+      <p class="nota">Sedute perché metà di uno shock di volatilità si riassorba, secondo il GARCH di ogni mercato. Più è lunga, più un periodo agitato resta agitato.</p>
+      <div class="grafico" style="height:${40 + 30 * conEmivita.length}px"><canvas id="gEmivita" role="img" aria-label="Emivita di uno shock di volatilità per mercato"></canvas></div></section>` : ""}
     <div class="fila" style="margin-top:10px"><button class="link" onclick="location.hash='strategia'">Segnali: Strategia, scheda Oggi</button>
       <button class="link" onclick="apriInfo('dati')">Dati e limiti</button></div>`;
   const c = impostaChart();
@@ -786,20 +807,11 @@ async function paginaMain() {
   if (conEmivita.length) {
     const v = conEmivita.slice().sort((x, y) => y.garch.emivita - x.garch.emivita);
     nuovoGrafico("gEmivita", {type: "bar", data: {labels: v.map(x => x.nome), datasets: [
-        {data: v.map(x => x.garch.emivita), backgroundColor: v.map(x => a && x.simbolo === a.simbolo ? c.s2 : c.s1), barPercentage: 0.8, categoryPercentage: 0.9}]},
+        {data: v.map(x => x.garch.emivita), backgroundColor: v.map((x, i) => i === 0 ? c.s1 : c.s3), borderRadius: 5, barPercentage: 0.6, categoryPercentage: 0.9}]},
       options: {indexAxis: "y", plugins: {tooltip: {callbacks: {label: it => `${nf(it.raw, 0)} sedute; persistenza ${nf(v[it.dataIndex].garch.persistenza, 3)}`}}},
         scales: assi(c, {x: {type: "logarithmic", min: 10, grid: {display: true, color: c.grid}, ticks: {autoSkip: false, maxRotation: 0,
-            callback: x => [10, 20, 50, 100, 200, 500].includes(x) ? String(x) : ""}},
-          y: {grid: {display: false}, ticks: {autoSkip: false, font: {size: 11}}}})}});
-  }
-  if (!a) return;
-  try {
-    const st = await caricaStoria(a);
-    /* se nel frattempo è cambiata pagina o mercato non si disegna */
-    if (!location.hash.startsWith("#m=") && !location.hash.startsWith("#lab=") && document.getElementById("gGrappoli") && mercatoMain() === a) graficiGrappoli(a, st);
-  } catch (e) {
-    const el = document.getElementById("grappoli-testo");
-    if (el) el.innerHTML = `<div class="errore">Storico non disponibile (${esc(e.message)}).</div>`;
+            callback: x => [10, 20, 50, 100, 200, 500, 1000].includes(x) ? String(x) : ""}},
+          y: {grid: {display: false}, ticks: {autoSkip: false, color: c.text, font: {size: 12}}}})}});
   }
 }
 /* porta la regola seguita nella pagina Strategia, scheda Oggi */
@@ -820,20 +832,17 @@ function htmlDiario() {
     ${v.slice().reverse().map(o => `<tr><td>${esc(o.nome)}</td><td>${o.lato === 1 ? "long" : "short"}</td><td>${dataCorta(o.dal)}</td><td>${dataCorta(o.al)}</td><td>${conSegno(o.R, 2)}</td></tr>`).join("")}
     </tbody></table>`);
 }
-function htmlMovimenti() {
-  const v = stato.dati.asset.filter(a => a.stato !== "errore" && a.ultimo && a.ultimo.z != null)
-    .sort((x, y) => Math.abs(y.ultimo.z) - Math.abs(x.ultimo.z));
-  if (!v.length) return "";
-  const oltre = v.filter(a => Math.abs(a.ultimo.z) >= 2);
-  return `<h2>${oltre.length ? `Sedute oltre 2σ: ${oltre.length}` : "Nessuna seduta oltre 2σ: i tre movimenti più ampi"}</h2>
-    <div class="lista">${(oltre.length ? oltre : v.slice(0, 3)).map(rigaAsset).join("")}</div>`;
-}
-
-/* ---------- pagina Mercati ---------- */
+/* ---------- pagina Mercati: il mercato scelto, con il selettore dei quattro ---------- */
 function paginaMercati() {
-  const d = stato.dati, gruppi = [...new Set(d.asset.map(a => a.gruppo))];
-  app.innerHTML = `${testata("Mercati", `<button class="btn" onclick="apriInfo('mercati')">Come si legge</button>`)}
-    ${gruppi.map(g => `<h2>${esc(g)}</h2><div class="lista">${d.asset.filter(a => a.gruppo === g).map(rigaAsset).join("")}</div>`).join("")}`;
+  const v = stato.dati.asset.filter(a => a.ultimo);
+  const a = v.find(x => x.simbolo === stato.mercSim) || v[0];
+  if (!a) { app.innerHTML = `${testata("Mercato")}<p class="vuoto">Dati non disponibili.</p>`; return; }
+  dettaglio(a.simbolo);
+}
+function selettoreMercati(sim) {
+  const v = stato.dati.asset.filter(a => a.ultimo);
+  return `<div class="selettore" role="group" aria-label="Mercato">${v.map(a =>
+    `<button aria-pressed="${a.simbolo === sim}" onclick="apri('${esc(a.simbolo)}')">${esc(breve(a))}</button>`).join("")}</div>`;
 }
 
 /* ---------- pagina di un mercato ---------- */
@@ -898,14 +907,14 @@ function corpoGrappoli(a) {
       <button aria-pressed="${!inSigma}" onclick="cambia('unitaGrappoli','pct')">Barre in %</button>
       <button aria-pressed="${inSigma}" onclick="cambia('unitaGrappoli','sigma')">Barre in σ</button></div></div>
     <div class="legenda"><span><i class="q" style="background:var(--text2);opacity:.55"></i>${inSigma ? "Rendimento diviso per la σ prevista" : "Rendimento"}</span>
-      <span><i class="q" style="background:var(--neg)"></i>${inSigma ? "Oltre ±2σ" : "Fuori dalla fascia"}</span>
-      <span><i class="lin" style="border-color:var(--s1)"></i>${inSigma ? "±2σ" : "±2σ prevista"}</span></div>
+      <span><i class="q" style="background:var(--s1)"></i>${inSigma ? "Oltre ±2σ" : "Fuori dalla fascia"}</span>
+      <span><i class="lin tr" style="border-color:var(--text2)"></i>${inSigma ? "±2σ" : "±2σ prevista"}</span></div>
     <div class="grafico" style="height:220px"><canvas id="gGrappoli" role="img" aria-label="Rendimenti giornalieri con la fascia di due sigma prevista"></canvas></div>
     ${o ? `<p class="piccolo" style="margin-top:6px">Ultimo anno: ${o.oltre.length} sedute oltre ±2σ su ${o.n}. Attese: ${nf(o.g, 1)} con la gaussiana${o.t != null ? `, ${nf(o.t, 1)} con la t di Student` : ""}.</p>` : ""}
     ${o && o.oltre.length ? `<details><summary>Elenco delle sedute oltre ±2σ</summary><table><thead><tr><th>Seduta</th><th>z</th><th>Rendimento</th></tr></thead><tbody>
       ${o.oltre.slice().reverse().map(x => `<tr><td>${dataBreve(s.date[x.i])}</td><td>${sigma(x.z)}</td><td>${pct(s.rendimento[x.i])}</td></tr>`).join("")}
     </tbody></table></details>` : ""}
-    <h3 style="font-size:14px;margin-top:14px">Memoria dell'ampiezza e della direzione</h3>
+    <h3 style="margin-top:16px">Memoria dell'ampiezza e della direzione</h3>
     <div class="legenda"><span><i class="q" style="background:var(--s1)"></i>Ampiezza, |r|</span><span><i class="q" style="background:var(--s2)"></i>Direzione, r</span>
       <span><i class="q" style="background:var(--text2);opacity:.25"></i>Rumore, ±2/√n</span></div>
     <div class="grafico" style="height:200px"><canvas id="gAcf" role="img" aria-label="Autocorrelazione dei rendimenti e dei rendimenti assoluti per ritardo"></canvas></div>
@@ -935,12 +944,14 @@ function corpoPrezzo(a) {
 }
 function dettaglio(sim) {
   const d = stato.dati, a = d.asset.find(x => x.simbolo === sim);
-  if (!a || !a.ultimo) { location.hash = "mercati"; return; }
+  if (!a || !a.ultimo) { stato.mercSim = null; location.hash = "mercati"; return; }
+  stato.mercSim = sim;
   const u = a.ultimo, cl = u.var > 0 ? "su" : u.var < 0 ? "giu" : "";
   const q = a.domani.t || a.domani.n, anno = a.serie.chiusura.filter(x => x != null);
   app.innerHTML = `
-    <button class="indietro" onclick="indietro()">‹ Indietro</button>
-    <h1>${esc(a.nome)}</h1>
+    ${testata("Fat Tail")}
+    ${selettoreMercati(sim)}
+    <h1 style="margin-top:12px;font:500 15px Inter,system-ui,sans-serif;color:var(--text2)">${esc(a.nome)}</h1>
     <p class="meta">Chiusura di ${dataIt(u.data)}${a.rettifica ? ", serie rinnovata a ogni scadenza" : ""}</p>
     <div class="hero"><span class="prezzo">${prezzo(u.chiusura)}</span><span class="${cl}">${pct(u.var)}</span>
       <span class="piccolo">${termine("z")} ${sigma(u.z)}</span>${chipZ(u.z)}</div>
@@ -951,6 +962,7 @@ function dettaglio(sim) {
     ${piega("vol", "Volatilità", sintesiVol(a), corpoVol(a))}
     ${a.storia ? piega("grappoli", "Grappoli di volatilità", sintesiGrappoli(a), corpoGrappoli(a)) : ""}
     ${a.curva || a.rettifica ? piega("curva", "Curva e scadenze", sintesiCurva(a), corpoCurva(a)) : ""}
+    ${a.storia ? piega("stagioni", "Volatilità per mese", "σ media di ogni mese dell'anno", `<div class="grafico" style="height:170px"><canvas id="gStagioni" role="img" aria-label="Volatilità giornaliera media per mese"></canvas></div><p class="piccolo" id="stagioni-testo" style="margin-top:8px"></p>`, "s-stagioni") : ""}
     ${piega("dist", "Distribuzione e code", sintesiDist(a), corpoDistribuzione(a))}
     ${piega("prezzo", "Prezzo", anno.length > 1 ? `ultimo anno ${pct(anno[anno.length - 1] / anno[0] - 1, 1)}` : "", corpoPrezzo(a))}
     <div class="fila"><button class="link" onclick="apriInfo('dati')">Dati e limiti</button></div>`;
@@ -1050,10 +1062,38 @@ async function caricaGrappoli(a) {
     if (el) el.innerHTML = `<div class="errore">Storico non disponibile (${esc(e.message)}).</div>`;
     return;
   }
-  if (decodeURIComponent(location.hash.slice(1)) !== "m=" + a.simbolo || !document.getElementById("gGrappoli")) return;
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h !== "m=" + a.simbolo && !(h === "mercati" && stato.mercSim === a.simbolo)) return;
+  if (!document.getElementById("gGrappoli")) return;
   graficiGrappoli(a, st);
+  graficoStagioni(a, st);
 }
 
+/* σ giornaliera media per mese di calendario, da tutta la storia: radice della media dei rendimenti al quadrato */
+function graficoStagioni(a, st) {
+  const cv = document.getElementById("gStagioni");
+  if (!cv || Chart.getChart(cv)) return;
+  const somme = Array(12).fill(0), conti = Array(12).fill(0);
+  for (let t = 1; t < st.c.length; t++) {
+    if (!(st.c[t] > 0 && st.c[t - 1] > 0)) continue;
+    const r = Math.log(st.c[t] / st.c[t - 1]), m = Number(st.date[t].slice(5, 7)) - 1;
+    somme[m] += r * r; conti[m]++;
+  }
+  const sd = somme.map((x, i) => conti[i] ? Math.sqrt(x / conti[i]) * 100 : null);
+  const oggi = Number((a.ultimo.data || "").slice(5, 7)) - 1, c = colori();
+  const nomi = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+  stato.grafici.push(new Chart(cv, {type: "bar", data: {labels: nomi, datasets: [{data: sd, borderRadius: 4,
+      backgroundColor: sd.map((_, i) => i === oggi ? c.s1 : c.s3), barPercentage: 0.75, categoryPercentage: 0.9}]},
+    options: {plugins: {tooltip: {callbacks: {label: it => `σ media ${nf(it.raw, 2)}% al giorno`}}},
+      scales: assi(c, {x: {ticks: {autoSkip: false, maxRotation: 0}}, y: {beginAtZero: true, ticks: {maxTicksLimit: 4, callback: v => nf(v, 1) + "%"}}})}}));
+  const v = sd.map((x, i) => ({x, i})).filter(o => o.x != null).sort((p, q) => q.x - p.x);
+  if (v.length >= 2) {
+    const alto = v[0], basso = v[v.length - 1];
+    const testo = `Il mese più agitato è ${nomi[alto.i]} (σ media ${nf(alto.x, 1)}%), il più calmo ${nomi[basso.i]} (${nf(basso.x, 1)}%). In verde il mese in corso: ${nf(sd[oggi], 1)}%.`;
+    const el = document.getElementById("stagioni-testo"); if (el) el.textContent = testo;
+    const s2 = document.getElementById("s-stagioni"); if (s2) s2.textContent = `più agitato ${nomi[alto.i]} (${nf(alto.x, 1)}%), più calmo ${nomi[basso.i]} (${nf(basso.x, 1)}%)`;
+  }
+}
 function graficiGrappoli(a, st) {
   if (Chart.getChart(document.getElementById("gGrappoli"))) return;      /* già disegnati */
   const c = colori(), n = st.c.length, usaG = !!(st.zg && st.sg);
@@ -1072,9 +1112,9 @@ function graficiGrappoli(a, st) {
   const Z = R.map((x, i) => SD[i] != null && SD[i] > 0 ? x / SD[i] : null);
   const barre = inSigma ? Z : R, fascia = k => SD.map(x => x == null ? null : inSigma ? k : k * x);
   nuovoGrafico("gGrappoli", {data: {labels: D, datasets: [
-      {type: "bar", data: barre, backgroundColor: fuori.map(x => x ? c.neg : alfa(c.text2, 0.55)), barPercentage: 1, categoryPercentage: 1, order: 2},
-      {type: "line", data: fascia(2), borderColor: c.s1, borderWidth: 1.2, pointRadius: 0, order: 1},
-      {type: "line", data: fascia(-2), borderColor: c.s1, borderWidth: 1.2, pointRadius: 0, order: 1}]},
+      {type: "bar", data: barre, backgroundColor: fuori.map(x => x ? c.s1 : alfa(c.text2, 0.45)), barPercentage: 1, categoryPercentage: 1, order: 2},
+      {type: "line", data: fascia(2), borderColor: c.text2, borderDash: [3, 4], borderWidth: 1.2, pointRadius: 0, order: 1},
+      {type: "line", data: fascia(-2), borderColor: c.text2, borderDash: [3, 4], borderWidth: 1.2, pointRadius: 0, order: 1}]},
     options: {interaction: {mode: "index", intersect: false},
       plugins: {tooltip: {filter: it => it.datasetIndex === 0, callbacks: {title: it => dataBreve(it[0].label),
         label: it => { const i = it.dataIndex; return [`rendimento ${conSegno(R[i], 2)}%`, `fascia ±${nf(2 * SD[i], 2)}%`, `z ${conSegno(R[i] / SD[i], 2)}`]; }}}},
@@ -1360,17 +1400,22 @@ async function laboratorio(sim) {
   sim = a.simbolo;
   const p = stato.lab;
   if (p.sigma === "garch" && a.garch == null) p.sigma = "ewma";
-  if (stato.labMercato !== sim) { p.costo = COSTO_DEFAULT[sim] ?? 0.10; stato.labMercato = sim; }
+  if (stato.labMercato !== sim) {
+    /* cambio di mercato: la regola seguita se è di questo mercato, altrimenti quella di partenza */
+    if (stato.seguita.sim === sim) Object.assign(p, stato.seguita.p);
+    else if (stato.labMercato && REGOLA_MERCATO[sim]) Object.assign(p, PRESET[REGOLA_MERCATO[sim]]);
+    p.costo = COSTO_DEFAULT[sim] ?? 0.10; stato.labMercato = sim;
+  }
   if (p.lato === "curva" && !a.rettifica) p.lato = "entrambi";      /* serve lo spread tra i contratti */
   stato.labSim = sim;
   stato.labAsset = a;
   const sch = stato.labScheda || "regola", nome = nomeRegola(p), nomi = nomiFase(p);
   const cur = ids => CURSORI.filter(c => ids.includes(c.id) && (!c.mostra || c.mostra(p))).map(c => rigaCursore(c, p)).join("");
-  const sotto = t => `<h3 style="font-size:14px;margin-top:14px">${t}</h3>`;
+  const sotto = t => `<h3 style="margin-top:16px">${t}</h3>`;
   app.innerHTML = `
     <div class="fissa">
-      <select id="lab-mercato" aria-label="Mercato" onchange="location.hash='lab=' + encodeURIComponent(this.value)">
-        ${mercati.map(m => `<option value="${esc(m.simbolo)}"${m.simbolo === sim ? " selected" : ""}>${esc(m.nome)}</option>`).join("")}</select>
+      <div class="selettore" role="group" aria-label="Mercato">${mercati.map(m =>
+        `<button aria-pressed="${m.simbolo === sim}" onclick="location.replace('#lab=' + encodeURIComponent('${esc(m.simbolo)}'))">${esc(breve(m))}</button>`).join("")}</div>
       <div class="seg largo" role="group" aria-label="Scheda">
         ${[["regola", "Regola"], ["risultati", "Risultati"], ["oggi", "Oggi"]].map(([k, t]) =>
           `<button id="tab-${k}" aria-pressed="${sch === k}" onclick="schedaLab('${k}')">${t}</button>`).join("")}</div>
@@ -1410,7 +1455,7 @@ async function laboratorio(sim) {
       <section class="card">
         <p class="nota" id="lab-periodo"></p>
         <div class="tiles" id="lab-tiles"></div>
-        <h3 style="font-size:14px;margin-top:4px">Distribuzione dei risultati, in R</h3>
+        <h3 style="margin-top:4px">Distribuzione dei risultati, in R</h3>
         <div class="legenda"><span><i class="q" style="background:var(--s1)"></i>Guadagni</span><span><i class="q" style="background:var(--neg)"></i>Perdite</span>
           <span><i class="lin tr" style="border-color:var(--text)"></i>Media</span></div>
         <div class="grafico" style="height:200px"><canvas id="gR" role="img" aria-label="Istogramma dei risultati delle operazioni in R"></canvas></div>
@@ -1444,6 +1489,7 @@ async function laboratorio(sim) {
         ${CURSORI_OGGI.map(c => rigaCursore(c, p)).join("")}
         ${comeSiLegge("oggi")}
       </section>
+      ${htmlCalendario(a)}
       ${htmlDiario()}
     </div>`;
   attivaPieghe();
@@ -1646,13 +1692,15 @@ function rotta() {
 window.addEventListener("hashchange", () => {
   const h = location.hash;
   rotta();
-  window.scrollTo(0, h === "#mercati" ? stato.scrollElenco : 0);
+  window.scrollTo(0, 0);
 });
 function apri(sim) {
-  if (location.hash === "#mercati") stato.scrollElenco = window.scrollY;
-  location.hash = "m=" + encodeURIComponent(sim);
+  stato.mercSim = sim;
+  const h = "#m=" + encodeURIComponent(sim);
+  if (location.hash === h) rotta();
+  else if (location.hash.startsWith("#m=") || location.hash === "#mercati") location.replace(h);   /* cambio dal selettore: niente coda nella cronologia */
+  else location.hash = h;
 }
-function indietro() { if (history.length > 1) history.back(); else location.hash = "mercati"; }
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => rotta());
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register(BASE + "sw.js").catch(() => {});
